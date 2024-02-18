@@ -1,5 +1,82 @@
 Welcome to the tun2proxy wiki!
 
+# Installation
+
+- Install from binary
+  You can download the binary from [here](https://github.com/blechschmidt/tun2proxy/releases)
+  and put it into your `PATH`.
+
+- Install from source
+  If you have installed [Rust](https://rustup.rs/), you can build the executable.
+  ```bash
+  git clone https://github.com/blechschmidt/tun2proxy.git
+  cd tun2proxy
+  cargo build --release
+  ```
+  The executable is located in the `target/release` directory.
+
+- Install from `cargo`
+   If you have installed [Rust](https://rustup.rs/), you can install tun2proxy from `cargo`.
+   ```
+   cargo install tun2proxy
+   ```
+   The executable is located in the `~/.cargo/bin` directory.
+   > Note: On Windows, you need to copy the [wintun](https://www.wintun.net/) DLL to `%USERPROFILE%\.cargo\bin`.
+
+# Usage
+
+## Linux
+
+- If your proxy server is of type `SOCKS5` and supports `UDP` forwarding,
+  and it runs on your remote `VPS` at `123.45.67.89:1080` you can run tun2proxy like this.
+  ```
+  sudo tun2proxy --setup --proxy socks5://123.45.67.89:1080
+  ```
+
+- If your proxy server is of type `SOCKS5` but **does not** support `UDP` forwarding,
+  and it runs on your remote `VPS` at `123.45.67.89:1080` you can run tun2proxy like this.
+  ```
+  sudo tun2proxy --setup --proxy socks5://123.45.67.89:1080 --dns over-tcp
+  ```
+  The `--dns over-tcp` parameter is to make tun2proxy use TCP to forward DNS requests.
+
+- If your proxy server is of type `SOCKS5` and runs on your local machine at `27.0.0.1:1080`,
+  and it also acts as a client communicating with a remote sever at `123.45.67.89` on VPS,
+  similar to [overtls](https://github.com/ShadowsocksR-Live/overtls), you can run tun2proxy like this.
+  ```
+  sudo tun2proxy --setup --proxy socks5://127.0.0.1:1080 --bypass 123.45.67.89
+  ```
+  The `--bypass` parameter is to make the system routing bypass tun2proxy for packets with the destination address `123.45.67.89`.
+  This parameter can be used multiple times, like `--bypass 123.45.67.89 --bypass 12.34.56.78`, to bypass multiple addresses.
+
+- If you don't want to run tun2proxy as `root`, you can remove the `sudo` prefix and the `--setup` parameter.
+  This way tun2proxy will run with user permissions, but you still need to manually configure the routing table with `root` permissions
+  to make tun2proxy work properly.
+  See [this script](https://github.com/blechschmidt/tun2proxy/blob/master/scripts/linux.sh).
+  This seemingly strange way of working is to facilitate the development of tun2proxy, which is not meaningful for ordinary users.
+  Therefore, it is recommended that you always use the `sudo` prefix and the `--setup` parameter.
+
+## Other platforms (Windows, macOS)
+
+The usage is similar to Linux, but there are some subtle differences.
+
+`tun2proxy` on these platforms needs to be run with `administrator` or `root` permissions, so the `--setup` parameter no longer exists.
+
+On Windows, you need to run `cmd` or `PowerShell` with `administrator` permissions and then run `tun2proxy`.
+```
+tun2proxy --proxy socks5://123.45.67.89:1080
+```
+
+On macOS, run `tun2proxy` like this.
+```
+sudo tun2proxy --proxy socks5://123.45.67.89:1080
+```
+
+For macOS, it should be noted that if you want to enter the name of the virtual network card yourself,
+you can use parameters like `--tun utun2`, where the name must start with `utun` and the number after it can be any number,
+but it must be unused.
+
+
 # 安装
 
 - 从二进制文件安装
