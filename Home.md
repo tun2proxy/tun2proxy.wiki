@@ -126,6 +126,9 @@ but it must be unused.
   这个参数可以出现多次, 如 `--bypass 123.45.67.89 --bypass 12.34.56.78`, 表示可以放行多个地址.
 
 - 如果你不希望 tun2proxy 以 `root` 权限运行, 你可以去掉 `sudo` 前缀 和 `--setup` 参数, 这样 tun2proxy 将以普通用户权限运行,
+  ```
+  tun2proxy --proxy socks5://127.0.0.1:1080 --bypass 123.45.67.89
+  ```
   但你还是需要以 `root` 权限手动配置路由表, 以期让 tun2proxy 能够正常工作.
   参看 [这个脚本](https://github.com/blechschmidt/tun2proxy/blob/master/scripts/linux.sh),
   这种看似奇怪的工作方式是为了方便开发 tun2proxy, 对普通用户意义不大.
