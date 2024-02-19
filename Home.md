@@ -129,16 +129,16 @@ but it must be unused.
   ```
   tun2proxy --proxy socks5://127.0.0.1:1080 --bypass 123.45.67.89
   ```
-  但你还是需要以 `root` 权限手动配置路由表, 以期让 tun2proxy 能够正常工作.
+  但在运行 `tun2proxy` 之前, 你还是需要以 `root` 权限手动配置路由表, 以期让 tun2proxy 能够正常工作.
   参看 [这个脚本](https://github.com/blechschmidt/tun2proxy/blob/master/scripts/linux.sh),
-  这种看似奇怪的工作方式是为了方便开发 tun2proxy, 对普通用户意义不大.
+  这种看似奇怪的工作方式是为了方便开发调试 `tun2proxy`, 对普通用户意义不大.
   因此推荐你一直使用 `sudo` 前缀和 `--setup` 参数.
 
 ## 其它平台 (Windows, macOS)
 
 与 Linux 平台类似, 但 有些细微差别.
 
-这些平台上的 tun2proxy 都需要以 `管理员` 或 `root` 权限运行, 参数 `--setup` 因此已不复存在.
+这些平台上的 tun2proxy 都必须以 `管理员` 或 `root` 权限运行, 参数 `--setup` 因此已不复存在.
 
 在 Windows 平台上, 你需要以管理员权限运行 `cmd` 或 `PowerShell`, 然后运行 `tun2proxy`.
 ```
