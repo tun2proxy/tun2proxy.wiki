@@ -39,8 +39,9 @@ Welcome to the tun2proxy wiki!
   sudo tun2proxy --setup --proxy socks5://123.45.67.89:1080 --dns over-tcp
   ```
   The `--dns over-tcp` parameter is to make tun2proxy use TCP to forward DNS requests.
+  > Note: This only forwards DNS requests, other UDP packets are still discarded.
 
-- If your proxy server is of type `SOCKS5` and runs on your local machine at `27.0.0.1:1080`,
+- If your proxy server is of type `SOCKS5` and runs on your local machine at `127.0.0.1:1080`,
   and it also acts as a client communicating with a remote sever at `123.45.67.89` on VPS,
   similar to [overtls](https://github.com/ShadowsocksR-Live/overtls), you can run tun2proxy like this.
   ```
@@ -114,6 +115,7 @@ but it must be unused.
   sudo tun2proxy --setup --proxy socks5://123.45.67.89:1080 --dns over-tcp
   ```
   参数 `--dns over-tcp` 是为了让 tun2proxy 使用 TCP 协议来转发 DNS 请求.
+  > 注意: 这里仅仅是转发 DNS 请求, 其它的 UDP 数据包仍然会被丢弃.
 
 - 如果你的代理软件服务端是 `SOCKS5` 类型, 但运行在 你的本地机器上, 监听地址是 `127.0.0.1:1080`; 
   同时该服务端也做为客户端与远程 `VPS` 上运行的 上一级代理服务端相连, IP 地址是 `123.45.67.89`;
