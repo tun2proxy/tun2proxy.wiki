@@ -51,7 +51,7 @@ Welcome to the tun2proxy wiki!
   This parameter can be used multiple times, like `--bypass 123.45.67.89 --bypass 12.34.56.78`, to bypass multiple addresses.
 
 - If you don't want to run tun2proxy as `root`, you can remove the `sudo` prefix and the `--setup` parameter.
-  This way tun2proxy will run with user permissions,
+  In this way tun2proxy will run with user permissions,
   ```
   tun2proxy --proxy socks5://127.0.0.1:1080 --bypass 123.45.67.89
   ```
@@ -80,6 +80,8 @@ For macOS, it should be noted that if you want to enter the name of the virtual 
 you can use parameters like `--tun utun2`, where the name must start with `utun` and the number after it can be any number,
 but it must be unused.
 
+If you run `tun2proxy` and fail, it is possible that the `tun` name you specified has been occupied.
+It is recommended that you modify it to a larger number and try again.
 
 # 安装
 
@@ -156,4 +158,5 @@ sudo tun2proxy --proxy socks5://123.45.67.89:1080
 ```
 对于 macOS 平台, 需要注意的是, 如果你想自己输入虚拟网卡的名字, 你可以使用如 `--tun utun2` 这样的参数,
 其中的名字必须是以 `utun` 开头, 后面的数字可以是任意的, 但必须是未被使用的.
+
 如果你運行 `tun2proxy` 失敗， 有可能你指定的 tun 名稱已被佔用，建議你修改成一個大一點的數字再試。
