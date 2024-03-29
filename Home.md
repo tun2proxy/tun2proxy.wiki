@@ -64,7 +64,7 @@ Welcome to the tun2proxy wiki!
 
 The usage is similar to Linux, but there are some subtle differences.
 
-`tun2proxy` on these platforms needs to be run with `administrator` or `root` permissions always, so the `--setup` parameter no longer needed.
+`tun2proxy` on these platforms needs to be run with `administrator` or `root` permissions always, so the `--setup` parameter no longer needed. `tun2proxy` will always configure the routing table.
 
 On Windows, you need to run `cmd` or `PowerShell` with `administrator` permissions and then run `tun2proxy`.
 ```
