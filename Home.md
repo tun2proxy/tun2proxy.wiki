@@ -145,7 +145,7 @@ It is recommended that you modify it to a larger number and try again.
 
 与 Linux 平台类似, 但 有些细微差别.
 
-这些平台上的 `tun2proxy` 都必须以 `管理员` 或 `root` 权限运行, 参数 `--setup` 因此已不再起作用.
+这些平台上的 `tun2proxy` 都必须以 `管理员` 或 `root` 权限运行, 因此参数 `--setup` 无论是否存在，都将自动配置好路由表.
 
 在 Windows 平台上, 你需要以管理员权限运行 `cmd` 或 `PowerShell`, 然后运行 `tun2proxy`.
 ```
