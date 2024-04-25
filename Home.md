@@ -2,11 +2,11 @@ Welcome to the tun2proxy wiki!
 
 # Installation
 
-- Install from binary
+- **Install from binary**
   You can download the binary from [here](https://github.com/blechschmidt/tun2proxy/releases)
   and put it into your `PATH`.
 
-- Install from source
+- **Install from source**
   If you have installed [Rust](https://rustup.rs/), you can build the executable.
   ```bash
   git clone https://github.com/blechschmidt/tun2proxy.git
@@ -15,7 +15,7 @@ Welcome to the tun2proxy wiki!
   ```
   The executable is located in the `target/release` directory.
 
-- Install from `cargo`
+- **Install from `cargo`**
    If you have installed [Rust](https://rustup.rs/), you can install tun2proxy from `cargo`.
    ```
    cargo install tun2proxy
@@ -85,11 +85,11 @@ It is recommended that you modify it to a larger number and try again.
 
 # 安装
 
-- 从二进制文件安装
+- **从二进制文件安装**
   你可以从 [这里](https://github.com/blechschmidt/tun2proxy/releases)
   下载 tun2proxy 的二进制文件, 然后将它放到你的 `PATH` 之中.
 
-- 从源代码安装
+- **从源代码安装**
   如果你已经安装好了 [Rust](https://rustup.rs/), 你可以编译出 tun2proxy 的可执行文件.
   ```bash
   git clone https://github.com/blechschmidt/tun2proxy.git
@@ -98,7 +98,7 @@ It is recommended that you modify it to a larger number and try again.
   ```
   这时的可执行文件位于目录 `target/release` 之中.
 
-- 从 `cargo` 安装
+- **从 `cargo` 安装**
   如果你己经在 你的机器上 安装了 [Rust](https://rustup.rs/) 开发环境. 你可以这样安装 tun2proxy
   ```
   cargo install tun2proxy
