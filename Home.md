@@ -144,7 +144,7 @@ It is recommended that you modify it to a larger number and try again.
 
 ## 其它平台 (Windows, macOS)
 
-绝大多数操作 与 Linux 平台类似, 仅有 几点小差别.
+绝大多数操作 与 Linux 平台类似（因此，在繼續看下面的內容之前，請先看完上面 Linux 小節的敘述）, 仅有 几点小差别.
 
 这些平台上的 `tun2proxy` 都必须以 `管理员` 或 `root` 权限运行, 因此无论参数 `--setup` 是否存在，`tun2proxy` 都将自动配置好路由表.
 
