@@ -49,7 +49,7 @@ Welcome to the tun2proxy wiki!
   sudo tun2proxy --setup --proxy socks5://127.0.0.1:1080 --bypass 123.45.67.89
   ```
   The `--bypass` parameter is to make the system routing bypass tun2proxy for packets with the destination address `123.45.67.89`.
-  This parameter can be used multiple times, like `--bypass 123.45.67.89 --bypass 12.34.56.78`, to bypass multiple addresses.
+  This parameter can be used multiple times, like `--bypass 123.45.67.89 --bypass 12.34.56.00/24`, to bypass multiple addresses.
 
 - If you don't want to run tun2proxy as `root`, you can remove the `sudo` prefix and the `--setup` parameter.
   In this way tun2proxy will run with user permissions,
@@ -63,18 +63,18 @@ Welcome to the tun2proxy wiki!
 
 ## Other platforms (Windows, macOS)
 
-The usage is similar to Linux, but there are some subtle differences.
+Most operations are similar to those on the Linux platform (so please read the Linux section above before continuing below), with only a few minor differences.
 
 `tun2proxy` on these platforms needs to be run with `administrator` or `root` permissions always, so the `--setup` parameter no longer needed. `tun2proxy` will always configure the routing table.
 
 On Windows, you need to run `cmd` or `PowerShell` with `administrator` permissions and then run `tun2proxy`.
 ```
-tun2proxy --proxy socks5://123.45.67.89:1080
+tun2proxy --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
 ```
 
 On macOS, run `tun2proxy` like this.
 ```
-sudo tun2proxy --proxy socks5://123.45.67.89:1080
+sudo tun2proxy --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
 ```
 
 For macOS, it should be noted that if you want to enter the name of the virtual network card yourself,
@@ -131,7 +131,7 @@ It is recommended that you modify it to a larger number and try again.
   sudo tun2proxy --setup --proxy socks5://127.0.0.1:1080 --bypass 123.45.67.89
   ```
   参数 `--bypass` 是为了让系统路由表对目标地址是 `123.45.67.89` 的数据包不经 tun2proxy 而是直接发往当前活动网卡的网关.
-  这个参数可以出现多次, 如 `--bypass 123.45.67.89 --bypass 12.34.56.78`, 表示可以放行多个地址.
+  这个参数可以出现多次, 如 `--bypass 123.45.67.89 --bypass 12.34.56.00/24`, 表示可以放行多个地址.
 
 - 如果你不希望 tun2proxy 以 `root` 权限运行, 你可以去掉 `sudo` 前缀 和 `--setup` 参数, 这样 tun2proxy 将以普通用户权限运行,
   ```
@@ -146,16 +146,16 @@ It is recommended that you modify it to a larger number and try again.
 
 绝大多数操作 与 Linux 平台类似（因此，在繼續看下面的內容之前，請先看完上面 Linux 小節的敘述）, 仅有 几点小差别.
 
-这些平台上的 `tun2proxy` 都必须以 `管理员` 或 `root` 权限运行, 因此无论参数 `--setup` 是否存在，`tun2proxy` 都将自动配置好路由表.
+这些平台上的 `tun2proxy` 都必须以 `管理员` 或 `root` 权限运行, 因此无论你是否指定参数 `--setup`，`tun2proxy` 都将自动配置好路由表.
 
 在 Windows 平台上, 你需要以管理员权限运行 `cmd` 或 `PowerShell`, 然后运行 `tun2proxy`.
 ```
-tun2proxy --proxy socks5://123.45.67.89:1080
+tun2proxy --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
 ```
 
 在 macOS 平台上, 以如下方式运行 `tun2proxy`.
 ```
-sudo tun2proxy --proxy socks5://123.45.67.89:1080
+sudo tun2proxy --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
 ```
 对于 macOS 平台, 需要注意的是, 如果你想自己输入虚拟网卡的名字, 你可以使用如 `--tun utun2` 这样的参数,
 其中的名字必须是以 `utun` 开头, 后面的数字可以是任意的, 但必须是未被使用的.
