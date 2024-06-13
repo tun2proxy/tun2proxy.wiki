@@ -12,6 +12,7 @@ Welcome to the tun2proxy wiki!
   git clone https://github.com/blechschmidt/tun2proxy.git
   cd tun2proxy
   cargo build --release
+  cp target/release/tun2proxy ~/.cargo/bin/
   ```
   The executable is located in the `target/release` directory.
 
