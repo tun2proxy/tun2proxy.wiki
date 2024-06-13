@@ -96,6 +96,7 @@ It is recommended that you modify it to a larger number and try again.
   git clone https://github.com/blechschmidt/tun2proxy.git
   cd tun2proxy
   cargo build --release
+  cp target/release/tun2proxy ~/.cargo/bin/
   ```
   这时的可执行文件位于目录 `target/release` 之中.
 
