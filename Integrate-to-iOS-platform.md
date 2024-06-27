@@ -130,5 +130,6 @@ void tun2proxy_traffic_cb(const struct Tun2proxyTrafficStatus* status, void* ctx
 - (void)stopTunnelWithReason:(NEProviderStopReason)reason completionHandler:(void (^)(void))completionHandler {
     tun2proxy_with_fd_stop();
     // ...
+    _shouldStop = YES;
 }
 ```
