@@ -1,0 +1,134 @@
+Sample code.
+```Objc
+- (void)startTunnelWithOptions:(NSDictionary*)options completionHandler:(void (^)(NSError*))completionHandler {
+    // ......
+    tun2proxy_set_traffic_status_callback(2, tun2proxy_traffic_cb, (__bridge void*)self);
+    int sv[2]; // the pair of socket descriptors
+    if (socketpair(AF_UNIX, SOCK_STREAM, 0, sv) != 0) {
+        NSDictionary* info = @{ NSLocalizedDescriptionKey : [NSString stringWithUTF8String:strerror(errno)] };
+        completionHandler([NSError errorWithDomain:bundleIdentifier code:1 userInfo:info]);
+        return;
+    }
+    _read_write_fd = sv[0];
+    int tunFd = sv[1];
+
+    // Start tun2proxy, it's a TUN server
+    dispatch_async(queue, ^{
+        NSString* proxy_url = [NSString stringWithFormat:@"socks5://127.0.0.1:%d", self->_s5_port];
+        const char* url = [proxy_url UTF8String];
+        // tunFd will be owned by tun2proxy
+        // use OverTcp strategy to avoid the error: "Can't assign requested address", it's only occurred on iOS
+        Tun2proxyDns strategy = Tun2proxyDns_OverTcp;
+        int res = tun2proxy_with_fd_run(url, tunFd, false, kTunnelMTU, strategy, (Tun2proxyVerbosity)verbose);
+        if (0 != res) {
+            NSString* msg = [NSString stringWithFormat:@"tun2proxy_with_fd_run error: %d", res];
+            [self postWormholeMessage:msg verbose:Tun2proxyVerbosity_Error];
+            exit(-4);
+        }
+    });
+
+    _readQueue = dispatch_queue_create("readQueue", DISPATCH_QUEUE_SERIAL);
+    _writeQueue = dispatch_queue_create("writeQueue", DISPATCH_QUEUE_SERIAL);
+    _shouldStop = NO;
+
+    // The final configuration is fixed here, and start reading and writing data from the tunnel
+    __weak typeof(self) weakSelf = self;
+    [self doSetupTunnel:^(NSError* _Nullable error) {
+        if (error) {
+            completionHandler(error);
+            return;
+        }
+        __strong typeof(self) strongSelf = weakSelf;
+        dispatch_async(strongSelf->_readQueue, ^{ [weakSelf readingPacketFlow]; });
+        dispatch_async(strongSelf->_writeQueue, ^{ [weakSelf writingPacketFlow]; });
+
+        [strongSelf addObserver:strongSelf forKeyPath:@"defaultPath" options:NSKeyValueObservingOptionInitial context:nil];
+
+        dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.5 * NSEC_PER_SEC));
+        dispatch_after(popTime, dispatch_get_main_queue(), ^(void) { completionHandler(nil); });
+    }];
+}
+
+- (void)readingPacketFlow {
+    if (_shouldStop) {
+        return;
+    }
+    [self.packetFlow readPacketsWithCompletionHandler:^(NSArray<NSData*>* packets, NSArray<NSNumber*>* protocols) {
+        for (NSData* packet in packets) {
+            write(self->_read_write_fd, packet.bytes, packet.length);
+        }
+        dispatch_async(self->_readQueue, ^{ [self readingPacketFlow]; });
+    }];
+}
+
+/*
+Internet Protocol Header
+0                   1                   2                   3
+0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
++-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+|Version|  IHL  |Type of Service|          Total Length         |
++-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+|         ......                                                |
+*/
+- (void)writingPacketFlow {
+    if (_shouldStop) {
+        return;
+    }
+    static size_t MAX_PACKET_SIZE = 65535;
+    uint8_t* buffer = (uint8_t*)malloc(MAX_PACKET_SIZE);
+    if (buffer == NULL) {
+        return;
+    }
+    NSString* msg = nil;
+    do {
+        ssize_t len = read(self->_read_write_fd, buffer, 4);
+        if (len != 4) {
+            if (len < 0) {
+                msg = [NSString stringWithFormat:@"Read error: %s", strerror(errno)];
+            } else {
+                msg = [NSString stringWithFormat:@"Read 4 bytes header failed: %ld", len];
+            }
+            break;
+        }
+        uint8_t version = (buffer[0] >> 4) & 0x0F;
+        uint16_t totalLength = (((uint16_t)buffer[2]) << 8) | (uint16_t)buffer[3];
+        if ((version != 4 && version != 6) || totalLength < 20) {
+            msg = [NSString stringWithFormat:@"Unknown protocol version: %ld, totalLength: %ld", (long)version, (long)totalLength];
+            break;
+        }
+        ssize_t len2 = read(self->_read_write_fd, buffer + 4, totalLength - 4);
+        if (len2 != totalLength - 4) {
+            if (len2 < 0) {
+                msg = [NSString stringWithFormat:@"Read totalLength %ld bytes failed: %s", (long)(totalLength), strerror(errno)];
+            } else {
+                msg = [NSString stringWithFormat:@"Packet len: %ld, but totalLength: %d", (long)(len2 + 4), totalLength];
+            }
+            break;
+        }
+
+        NSData* packet = [NSData dataWithBytes:buffer length:totalLength];
+
+        if (version == 4) {
+            [self.packetFlow writePackets:@[ packet ] withProtocols:@[ @(AF_INET) ]];
+        } else if (version == 6) {
+            [self.packetFlow writePackets:@[ packet ] withProtocols:@[ @(AF_INET6) ]];
+        }
+    } while (0);
+    free(buffer);
+    if (msg) {
+        [self postWormholeMessage:msg verbose:OverTlsVerbosity_Error];
+    }
+    dispatch_async(_writeQueue, ^{ [self writingPacketFlow]; });
+}
+
+void tun2proxy_traffic_cb(const struct Tun2proxyTrafficStatus* status, void* ctx) {
+    __typeof(PacketTunnelProvider)* selfInCb = (__bridge __typeof(PacketTunnelProvider)*)ctx;
+    NSString* msg = [NSString stringWithFormat:@"tun2proxy Traffic: ▲ %llu : ▼ %llu", status->tx, status->rx];
+    [selfInCb postWormholeMessage:msg verbose:OverTlsVerbosity_Debug];
+}
+
+- (void)stopTunnelWithReason:(NEProviderStopReason)reason completionHandler:(void (^)(void))completionHandler {
+    tun2proxy_with_fd_stop();
+    // ...
+}
+```
