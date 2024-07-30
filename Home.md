@@ -159,7 +159,7 @@ tun2proxy --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/2
 > ```
 > 然後就可以從普通權限的 `cmd` 命令行下執行 `tun2proxy` 了
 > ```bash
-> sudo tun2proxy --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
+> sudo tun2proxy --setup --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
 > ```
 
 在 macOS 平台上, 以如下方式运行 `tun2proxy`.
