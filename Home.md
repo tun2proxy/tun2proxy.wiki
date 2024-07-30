@@ -61,23 +61,37 @@ Welcome to the tun2proxy wiki!
   This seemingly strange way of working is to facilitate the development of tun2proxy, which is not meaningful for ordinary users.
   Therefore, it is recommended that you always use the `sudo` prefix and the `--setup` parameter.
 
-## Other platforms (Windows, macOS)
+## Windows
 
 Most operations are similar to those on the Linux platform (so please read the Linux section above before continuing below), with only a few minor differences.
 
-`tun2proxy` on these platforms needs to be run with `administrator` or `root` permissions always, so the `--setup` parameter no longer needed. `tun2proxy` will always configure the routing table.
+`tun2proxy` needs to be run with `administrator` permissions always, so the `--setup` parameter no longer needed. `tun2proxy` will always configure the routing table.
 
-On Windows, you need to run `cmd` or `PowerShell` with `administrator` permissions and then run `tun2proxy`.
+You need to run `cmd` or `PowerShell` with `administrator` permissions and then run `tun2proxy`.
 ```
 tun2proxy --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
 ```
+> On Windows 10 and above, you can install the `sudo` program to simulate similar behavior to `Linux`. First install `gsudo`.
+> ```bash
+> winget install -e --id gerardog.gsudo
+> ```
+> Then you can run `tun2proxy` from the command line of the normal privilege level `cmd`.
+> ```bash
+> sudo tun2proxy --setup --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
+> ```
 
-On macOS, run `tun2proxy` like this.
+## macOS
+
+Most operations are similar to those on the Linux platform (so please read the Linux section above before continuing below), with only a few minor differences.
+
+`tun2proxy` needs to be run with `root` permissions always, so the `--setup` parameter no longer needed. `tun2proxy` will always configure the routing table.
+
+Run `tun2proxy` like this.
 ```
 sudo tun2proxy --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
 ```
 
-For macOS, it should be noted that if you want to enter the name of the virtual network card yourself,
+It should be noted that if you want to enter the name of the virtual network card yourself,
 you can use parameters like `--tun utun2`, where the name must start with `utun` and the number after it can be any number,
 but it must be unused.
 
@@ -143,13 +157,13 @@ It is recommended that you modify it to a larger number and try again.
   这种看似奇怪的工作方式是为了方便开发调试 `tun2proxy`, 对普通用户意义不大.
   因此推荐你一直使用 `sudo` 前缀和 `--setup` 参数.
 
-## 其它平台 (Windows, macOS)
+## Windows
 
 绝大多数操作 与 Linux 平台类似（因此，在繼續看下面的內容之前，請先看完上面 Linux 小節的敘述）, 仅有 几点小差别.
 
-这些平台上的 `tun2proxy` 都必须以 `管理员` 或 `root` 权限运行, 因此无论你是否指定参数 `--setup`，`tun2proxy` 都将自动配置好路由表.
+`tun2proxy` 必须以 `管理员` 权限运行, 因此无论你是否指定参数 `--setup`，`tun2proxy` 都将自动配置好路由表.
 
-在 Windows 平台上, 你需要以管理员权限运行 `cmd` 或 `PowerShell`, 然后运行 `tun2proxy`.
+你需要以管理员权限运行 `cmd` 或 `PowerShell`, 然后运行 `tun2proxy`.
 ```
 tun2proxy --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
 ```
@@ -157,16 +171,22 @@ tun2proxy --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/2
 > ```bash
 > winget install -e --id gerardog.gsudo
 > ```
-> 然後就可以從普通權限的 `cmd` 命令行下執行 `tun2proxy` 了
+> 然後就可以從普通權限的 `cmd` 或 `PowerShell` 命令行下執行 `tun2proxy` 了
 > ```bash
 > sudo tun2proxy --setup --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
 > ```
 
-在 macOS 平台上, 以如下方式运行 `tun2proxy`.
+## macOS
+
+绝大多数操作 与 Linux 平台类似（因此，在繼續看下面的內容之前，請先看完上面 Linux 小節的敘述）, 仅有 几点小差别.
+
+`tun2proxy` 都必须以 `root` 权限运行, 因此无论你是否指定参数 `--setup`，`tun2proxy` 都将自动配置好路由表.
+
+以如下方式运行 `tun2proxy`.
 ```
 sudo tun2proxy --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
 ```
-对于 macOS 平台, 需要注意的是, 如果你想自己输入虚拟网卡的名字, 你可以使用如 `--tun utun2` 这样的参数,
+需要注意的是, 如果你想自己输入虚拟网卡的名字, 你可以使用如 `--tun utun2` 这样的参数,
 其中的名字必须是以 `utun` 开头, 后面的数字可以是任意的, 但必须是未被使用的.
 
 如果你運行 `tun2proxy` 失敗， 有可能你指定的 tun 名稱已被佔用，建議你修改成一個大一點的數字再試。
