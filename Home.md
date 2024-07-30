@@ -153,6 +153,14 @@ It is recommended that you modify it to a larger number and try again.
 ```
 tun2proxy --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
 ```
+> 在 windows 10 和以上平臺上，可以自行安裝 `sudo` 程序來模擬 `Linux` 的類似行爲，首先安裝 `gsudo`
+> ```bash
+> winget install -e --id gerardog.gsudo
+> ```
+> 然後就可以從普通權限的 `cmd` 命令行下執行 `tun2proxy` 了
+> ```bash
+> sudo tun2proxy --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
+> ```
 
 在 macOS 平台上, 以如下方式运行 `tun2proxy`.
 ```
