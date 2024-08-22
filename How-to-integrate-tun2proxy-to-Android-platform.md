@@ -18,19 +18,17 @@ android {
 
 ```
 
-## 調用本地方法
+## 加載本地庫
 確保在 `Java` 或 `Kotlin` 代碼中正確加載本地庫。例如
 ```Java
-
 static {
     System.loadLibrary("yourfile");
 }
 ```
 
-##使用本地方法：
+## 使用本地方法
 定義本地方法並調用它們。例如：
 ```Java
-
 public class YourClass {
     public native void yourNativeMethod();
 }
