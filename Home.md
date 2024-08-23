@@ -3,10 +3,12 @@ Welcome to the tun2proxy wiki!
 # Installation
 
 - **Install from binary**
+
   You can download the binary from [here](https://github.com/blechschmidt/tun2proxy/releases)
   and put it into your `PATH`.
 
 - **Install from source**
+
   If you have installed [Rust](https://rustup.rs/), you can build the executable.
   ```bash
   git clone https://github.com/blechschmidt/tun2proxy.git
@@ -17,6 +19,7 @@ Welcome to the tun2proxy wiki!
   The executable is located in the `target/release` directory.
 
 - **Install from `cargo`**
+
    If you have installed [Rust](https://rustup.rs/), you can install tun2proxy from `cargo`.
    ```
    cargo install tun2proxy
