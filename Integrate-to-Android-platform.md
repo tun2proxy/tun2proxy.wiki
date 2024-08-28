@@ -1,74 +1,178 @@
-## 將已編譯好的 `.so` 二進制文件集成到 `Android Studio` 工程中
+# how to integrate `tun2proxy` into Android project
 
-### 將 .so 文件放入適當的目錄
-創建一個 `jniLibs` 目錄（如果尚未存在），並將 `.so` 文件放入對應的子目錄中。例如，對於 `armeabi-v7a` 架構，路徑應為 `app/src/main/jniLibs/armeabi-v7a/yourfile.so`。
+## create a new Android project with native code support
 
-### 配置 `build.gradle` 文件
-在 `app` 模塊的 `build.gradle` 文件中，確保包含以下配置
+![image](https://github.com/user-attachments/assets/e7d97775-c0b7-4e25-a266-bdc3a77e4a2c)
 
+![image](https://github.com/user-attachments/assets/ab3691f3-f182-4074-9637-58e2d6427237)
+
+![image](https://github.com/user-attachments/assets/fa8e9e8e-0691-4f6e-8ec8-8e2fa567c8f3)
+
+![image](https://github.com/user-attachments/assets/1dc0025d-7570-4e9b-84d9-d4e781458ee5)
+
+![image](https://github.com/user-attachments/assets/c0658d56-4147-4425-85bd-0f519336699f)
+
+## create a native function in the project
+
+open the `MainActivity.java` file and add a native function `startTun2proxy`
+
+```java
+package com.mygroup.myapp;
+
+public class MainActivity extends AppCompatActivity {
+    // ...
+    static public native int startTun2proxy(String proxyUrl, int tunFd,
+        boolean close_fd_on_drop, char tunMtu, int verbosity,
+        int dnsStrategy);
+}
+```
+then click the `startTun2proxy` function and press `Alt+Shift+Enter` to create the native function in the `C` file.
+
+![image](https://github.com/user-attachments/assets/d3d1b957-bf61-4635-85d4-a0498b46f657)
+
+Now open the `native-lib.cpp` file and you will see the generated `startTun2proxy` function.
+```cpp
+// ...
+extern "C" JNIEXPORT jint JNICALL
+Java_com_mygroup_myapp_MainActivity_startTun2proxy(
+        JNIEnv *env, jclass clazz, jstring proxy_url,
+        jint tun_fd, jboolean close_fd_on_drop,
+        jchar tun_mtu, jint verbosity,
+        jint dns_strategy) {
+    // TODO: implement startTun2proxy()
+}
+```
+
+## put the `tun2proxy` binary into the project
+
+### download the `tun2proxy` android binary
+
+[Download the `tun2proxy` android binary](https://github.com/tun2proxy/tun2proxy/releases/latest/download/tun2proxy-android-libs.zip)
+
+### create `jniLibs` directory in the `app` directory
+
+### extract the `tun2proxy` binary and put the `.so` files into the `./app/jniLibs` directory
+```plaintext
+myapp
+|
++---app
+|   |
+|   +---jniLibs
+|   |   |   tun2proxy.h
+|   |   |
+|   |   +---arm64-v8a
+|   |   |       libtun2proxy.so
+|   |   |
+|   |   +---armeabi-v7a
+|   |   |       libtun2proxy.so
+|   |   |
+|   |   +---x86
+|   |   |       libtun2proxy.so
+|   |   |
+|   |   \---x86_64
+|   |           libtun2proxy.so
+```
+### configure the `build.gradle` file of the `app` module, the path is `./app/build.gradle`
 ```gradle
 android {
     ...
     sourceSets {
         main {
-            jniLibs.srcDirs = ['src/main/jniLibs']
+            jniLibs.srcDirs = ['jniLibs']
         }
     }
 }
 ```
 
-### 加載本地庫
-確保在 `Java` 或 `Kotlin` 代碼中正確加載本地庫。例如
-```Java
-static {
-    System.loadLibrary("yourfile");
-}
-```
+![image](https://github.com/user-attachments/assets/3e36005b-7382-4ce0-ac64-a4285c8d108b)
 
-### 使用本地方法
-定義本地方法並調用它們。例如：
-```Java
-public class YourClass {
-    public native void yourNativeMethod();
-}
-```
-這樣，你就可以在 Android Studio 工程中使用已經編譯好的 .so 文件了。
+## integrate `tun2proxy` into the cpp stub library
 
+- put the `tun2proxy.h` file into the `app/src/main/cpp/` directory, and include it in the `native-lib.cpp` file
+  ```cpp
+  #include "tun2proxy.h"
+  ```
 
-## 在 `Android` 的 本地庫 C 代碼內調用集成進來的外部 `.so` 文件內的函數
+- add function pointer definition `pfn_tun2proxy_with_fd_run` for the declaration of `tun2proxy_with_fd_run` in the `tun2proxy.h` file
+  ```cpp
+  // ...
+  int tun2proxy_with_fd_run(const char *proxy_url,
+      // ...
+  );
+  typedef int (*pfn_tun2proxy_with_fd_run)(const char *proxy_url,
+      // ...
+  );
+  ```
 
-### 確保外部 `.so` 文件已正確集成
-確保外部 `.so` 文件已放置在 `jniLibs` 目錄中，並在 `build.gradle` 文件中配置正確。
+- load the `tun2proxy` library in the `Java_com_mygroup_myapp_MainActivity_startTun2proxy` function
+  and call the `tun2proxy_with_fd_run` function
+  ```cpp
+  static void* t2p_handle = NULL;
 
-### 在 `C/C++` 代碼中加載外部庫
-使用 `dlopen` 函數動態加載外部庫。例如：
-```c
-#include <dlfcn.h>
-void* handle = dlopen("libyourfile.so", RTLD_LAZY);
-if (!handle) {
-    // 處理加載錯誤
-}
-```
+  extern "C" JNIEXPORT jint JNICALL
+  Java_com_mygroup_myapp_MainActivity_startTun2proxy(
+          JNIEnv *env, jclass clazz,
+          jstring proxy_url,
+          jint tun_fd, jboolean close_fd_on_drop,
+          jchar tun_mtu, jint verbosity,
+          jint dns_strategy) {
+      if (t2p_handle) {
+          return -3;
+      }
 
-### 獲取函數指針
-使用 `dlsym` 函數獲取外部庫中函數的指針。例如
-```c
-typedef void (*your_function_type)();
-your_function_type your_function = (your_function_type) dlsym(handle, "your_function_name");
-if (!your_function) {
-    // 處理獲取函數指針錯誤
-}
-```
+      // load the tun2proxy library
+      t2p_handle = dlopen("libtun2proxy.so", RTLD_LAZY);
+      if (!t2p_handle) {
+          return -1;
+      }
 
-### 調用函數
-使用獲取的函數指針調用外部庫中的函數。例如：
-```c
-your_function();
-```
+      // get the tun2proxy_with_fd_run function pointer
+      pfn_tun2proxy_with_fd_run t2p_run = (pfn_tun2proxy_with_fd_run) dlsym(t2p_handle, "tun2proxy_with_fd_run");
+      if (!t2p_run) {
+          return -2;
+      }
 
-### 釋放庫
-使用 `dlclose` 函數釋放動態加載的庫。例如：
-```c
-dlclose(handle);
-```
-這樣，你就可以在 `Android` 的 native 庫代碼內調用集成進來的外部 `.so` 文件內的函數了。
+      // call the tun2proxy_with_fd_run function
+      const char *nativeString = env->GetStringUTFChars(proxy_url, NULL);
+      int r = t2p_run(nativeString, tun_fd, close_fd_on_drop, false, tun_mtu,
+                      (Tun2proxyDns)verbosity, (Tun2proxyVerbosity)dns_strategy);
+      env->ReleaseStringUTFChars(proxy_url, nativeString);
+      return r;
+  }
+  ```
+
+## execute `tun2proxy` from Java code
+
+- open the `MainActivity.java` file and create a single thread to execute the `startTun2proxy` function
+  ```java
+  public class MainActivity extends AppCompatActivity {
+      // ...
+      private Thread tun2proxyThread;
+
+      // this code just for demonstration, you should implement with VpnService framework
+      private void startTun2proxyInBackground() {
+          if (tun2proxyThread == null || !tun2proxyThread.isAlive()) {
+              tun2proxyThread = new Thread(new Runnable() {
+                  @Override
+                  public void run() {
+                      // Set your proxy server here
+                      String proxyUrl = "socks5://127.0.0.1:1080";
+                      int tunFd = 3;
+                      int verbosity = 3; // info level
+                      int dnsStrategy = 2; // direct DNS query
+                      MainActivity.startTun2proxy(proxyUrl, tunFd, false, (char) 1500, verbosity, dnsStrategy);
+                  }
+              });
+              tun2proxyThread.start();
+          }
+      }
+  }
+  ```
+
+## build the project and run it on your android device
+
+## check the .apk file to see if the `tun2proxy` library is included
+
+![image](https://github.com/user-attachments/assets/ce22eb98-4eee-4305-9f30-e3040e88fcb8)
+
+> [tun2proxy-android-demo.zip](https://github.com/user-attachments/files/16783412/tun2proxy-android-demo.zip)
