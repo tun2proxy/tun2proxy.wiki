@@ -14,77 +14,76 @@
 
 ## create a native function in the project
 
-open the `MainActivity.java` file and add a native function `startTun2proxy`
+- open the `MainActivity.java` file and add a native function `startTun2proxy`
 
-```java
-package com.mygroup.myapp;
+  ```java
+  package com.mygroup.myapp;
 
-public class MainActivity extends AppCompatActivity {
-    // ...
-    static public native int startTun2proxy(String proxyUrl, int tunFd,
-        boolean close_fd_on_drop, char tunMtu, int verbosity,
-        int dnsStrategy);
-}
-```
-then click the `startTun2proxy` function and press `Alt+Shift+Enter` to create the native function in the `C` file.
+  public class MainActivity extends AppCompatActivity {
+      // ...
+      static public native int startTun2proxy(String proxyUrl, int tunFd,
+          boolean close_fd_on_drop, char tunMtu, int verbosity,
+          int dnsStrategy);
+  }
+  ```
+- then click the `startTun2proxy` function and press `Alt+Shift+Enter` to create the native function in the `C` file.
 
-![image](https://github.com/user-attachments/assets/d3d1b957-bf61-4635-85d4-a0498b46f657)
+  ![image](https://github.com/user-attachments/assets/d3d1b957-bf61-4635-85d4-a0498b46f657)
 
-Now open the `native-lib.cpp` file and you will see the generated `startTun2proxy` function.
-```cpp
-// ...
-extern "C" JNIEXPORT jint JNICALL
-Java_com_mygroup_myapp_MainActivity_startTun2proxy(
-        JNIEnv *env, jclass clazz, jstring proxy_url,
-        jint tun_fd, jboolean close_fd_on_drop,
-        jchar tun_mtu, jint verbosity,
-        jint dns_strategy) {
-    // TODO: implement startTun2proxy()
-}
-```
+- Now open the `native-lib.cpp` file and you will see the generated `startTun2proxy` function.
+  ```cpp
+  // ...
+  extern "C" JNIEXPORT jint JNICALL
+  Java_com_mygroup_myapp_MainActivity_startTun2proxy(
+          JNIEnv *env, jclass clazz, jstring proxy_url,
+          jint tun_fd, jboolean close_fd_on_drop,
+          jchar tun_mtu, jint verbosity,
+          jint dns_strategy) {
+      // TODO: implement startTun2proxy()
+  }
+  ```
 
 ## put the `tun2proxy` binary into the project
 
-### download the `tun2proxy` android binary
+- download the `tun2proxy` android binary
 
-[Download the `tun2proxy` android binary](https://github.com/tun2proxy/tun2proxy/releases/latest/download/tun2proxy-android-libs.zip)
+  [Download the `tun2proxy` android binary](https://github.com/tun2proxy/tun2proxy/releases/latest/download/tun2proxy-android-libs.zip)
 
-### create `jniLibs` directory in the `app` directory
+- create `jniLibs` directory in the `app` directory
 
-### extract the `tun2proxy` binary and put the `.so` files into the `./app/jniLibs` directory
-```plaintext
-myapp
-|
-+---app
-|   |
-|   +---jniLibs
-|   |   |   tun2proxy.h
-|   |   |
-|   |   +---arm64-v8a
-|   |   |       libtun2proxy.so
-|   |   |
-|   |   +---armeabi-v7a
-|   |   |       libtun2proxy.so
-|   |   |
-|   |   +---x86
-|   |   |       libtun2proxy.so
-|   |   |
-|   |   \---x86_64
-|   |           libtun2proxy.so
-```
-### configure the `build.gradle` file of the `app` module, the path is `./app/build.gradle`
-```gradle
-android {
-    ...
-    sourceSets {
-        main {
-            jniLibs.srcDirs = ['jniLibs']
-        }
-    }
-}
-```
+- extract the `tun2proxy` binary and put the `.so` files into the `./app/jniLibs` directory
+  ```plaintext
+  myapp
+  |
+  +---app
+  |   |
+  |   +---jniLibs
+  |   |   |
+  |   |   +---arm64-v8a
+  |   |   |       libtun2proxy.so
+  |   |   |
+  |   |   +---armeabi-v7a
+  |   |   |       libtun2proxy.so
+  |   |   |
+  |   |   +---x86
+  |   |   |       libtun2proxy.so
+  |   |   |
+  |   |   \---x86_64
+  |   |           libtun2proxy.so
+  ```
+- configure the `build.gradle` file of the `app` module, the path is `./app/build.gradle`
+  ```gradle
+  android {
+      ...
+      sourceSets {
+          main {
+              jniLibs.srcDirs = ['jniLibs']
+          }
+      }
+  }
+  ```
 
-![image](https://github.com/user-attachments/assets/3e36005b-7382-4ce0-ac64-a4285c8d108b)
+  ![image](https://github.com/user-attachments/assets/3e36005b-7382-4ce0-ac64-a4285c8d108b)
 
 ## integrate `tun2proxy` into the cpp stub library
 
