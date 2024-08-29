@@ -136,6 +136,10 @@
       int r = t2p_run(nativeString, tun_fd, close_fd_on_drop, false, tun_mtu,
                       (Tun2proxyDns)verbosity, (Tun2proxyVerbosity)dns_strategy);
       env->ReleaseStringUTFChars(proxy_url, nativeString);
+
+      // dlclose(t2p_handle);
+      t2p_handle = NULL;
+
       return r;
   }
   ```
