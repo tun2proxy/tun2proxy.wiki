@@ -12,9 +12,9 @@
   git clone https://github.com/blechschmidt/tun2proxy.git
   cd tun2proxy
   cargo build --release
-  cp target/release/tun2proxy ~/.cargo/bin/
+  cp target/release/tun2proxy /usr/local/bin/
   ```
-  The executable is located in the `target/release` directory.
+  The executable is located in the `target/release` directory and `/usr/local/bin/`.
 
 - **Install from `cargo`**
 
@@ -24,6 +24,8 @@
    ```
    The executable is located in the `~/.cargo/bin` directory.
    > Note: On Windows, you need to copy the [wintun](https://www.wintun.net/) DLL to `%USERPROFILE%\.cargo\bin`.
+   >
+   > In `Linux`, you can install it to the common directory directly with `cargo install tun2proxy --root /usr/local/`
 
 # Usage
 
