@@ -12,9 +12,9 @@
   git clone https://github.com/blechschmidt/tun2proxy.git
   cd tun2proxy
   cargo build --release
-  cp target/release/tun2proxy ~/.cargo/bin/
+  cp target/release/tun2proxy /usr/local/bin/
   ```
-  这时的可执行文件位于目录 `target/release` 之中.
+  这时的可执行文件位于目录 `target/release` 和 `/usr/local/bin` 之中.
 
 - **从 `cargo` 安装**
 
@@ -24,6 +24,8 @@
   ```
   这时的可执行文件位于目录 `~/.cargo/bin` 之中.
   > 注意: 在 Windows 平台上, 你需要将 [wintun](https://www.wintun.net/) DLL 文件复制到 `%USERPROFILE%\.cargo\bin` 之中.
+  >
+  > 在 Linux 平臺上，可以一步到位將其安裝到公共目錄： `cargo install tun2proxy --root /usr/local/`
 
 # 基本用法
 
