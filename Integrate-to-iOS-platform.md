@@ -133,3 +133,48 @@ void tun2proxy_traffic_cb(const struct Tun2proxyTrafficStatus* status, void* ctx
     _shouldStop = YES;
 }
 ```
+
+Proxy settings
+```ObjC
++ (NEPacketTunnelNetworkSettings*)createNetworkSettings:(NSInteger)httpProxyPort
+                                                    mtu:(NSInteger)mtu
+                                                dnsList:(NSArray<NSString*>*)dnsList {
+    static NSString* const kLocalHost = @"127.0.0.1";
+    NEPacketTunnelNetworkSettings* settings = [[NEPacketTunnelNetworkSettings alloc] initWithTunnelRemoteAddress:@"192.0.2.2"];
+
+    NEIPv4Settings* ipv4Settings = [[NEIPv4Settings alloc] initWithAddresses:@[ @"192.0.2.1" ] subnetMasks:@[ @"255.255.255.0" ]];
+    ipv4Settings.includedRoutes = @[ [NEIPv4Route defaultRoute] ];
+    settings.IPv4Settings = ipv4Settings;
+
+    NEIPv6Settings* ipv6Settings = [[NEIPv6Settings alloc] initWithAddresses:@[ @"2001:db8::" ] networkPrefixLengths:@[ @32 ]];
+    NEIPv6Route* route = [[NEIPv6Route alloc] initWithDestinationAddress:@"::" networkPrefixLength:@1];
+    NEIPv6Route* route1 = [[NEIPv6Route alloc] initWithDestinationAddress:@"8000::" networkPrefixLength:@1];
+    ipv6Settings.includedRoutes = @[ route, route1 ];
+    settings.IPv6Settings = ipv6Settings;
+
+    settings.MTU = @(mtu);
+
+    NEProxySettings* proxySettings = [[NEProxySettings alloc] init];
+    proxySettings.HTTPEnabled = YES;
+    proxySettings.HTTPServer = [[NEProxyServer alloc] initWithAddress:kLocalHost port:httpProxyPort];
+    proxySettings.HTTPSEnabled = YES;
+    proxySettings.HTTPSServer = [[NEProxyServer alloc] initWithAddress:kLocalHost port:httpProxyPort];
+    proxySettings.excludeSimpleHostnames = YES;
+    settings.proxySettings = proxySettings;
+
+    NEDNSSettings* dnsSettings = [[NEDNSSettings alloc] initWithServers:dnsList];
+    dnsSettings.matchDomains = @[ @"" ];
+    settings.DNSSettings = dnsSettings;
+
+    return settings;
+}
+
+- (NSArray<NSString*>*)collectDnsServers {
+    NSArray* sysDns = [Global systemDnsListWithPort:NO][@"IPv4"];
+    NSMutableArray* dnsServers = [NSMutableArray array];
+    [dnsServers addObject:@"127.0.0.1"];                          // localhost to forward DNS queries to dns2socks
+    [dnsServers addObjectsFromArray:@[ @"8.8.8.8", @"8.8.4.4" ]]; // Google DNS
+    [dnsServers addObjectsFromArray:sysDns];                      // system DNS
+    return dnsServers;
+}
+```
