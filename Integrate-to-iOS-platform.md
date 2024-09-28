@@ -136,6 +136,17 @@ void tun2proxy_traffic_cb(const struct Tun2proxyTrafficStatus* status, void* ctx
 
 Proxy settings
 ```ObjC
+- (void)doSetupTunnel:(void (^)(NSError* _Nullable error))completionHandler {
+    NSArray<NSString*>* dnsList = [self collectDnsServers];
+    NEPacketTunnelNetworkSettings* settings = [[self class] createNetworkSettings:_httpProxyPort mtu:kTunnelMTU dnsList:dnsList];
+    [self setTunnelNetworkSettings:settings
+                 completionHandler:^(NSError* _Nullable error) {
+                     if (completionHandler) {
+                         completionHandler(error);
+                     }
+                 }];
+}
+
 + (NEPacketTunnelNetworkSettings*)createNetworkSettings:(NSInteger)httpProxyPort
                                                     mtu:(NSInteger)mtu
                                                 dnsList:(NSArray<NSString*>*)dnsList {
@@ -176,5 +187,46 @@ Proxy settings
     [dnsServers addObjectsFromArray:@[ @"8.8.8.8", @"8.8.4.4" ]]; // Google DNS
     [dnsServers addObjectsFromArray:sysDns];                      // system DNS
     return dnsServers;
+}
+
++ (NSDictionary*)systemDnsListWithPort:(BOOL)withPort {
+    NSMutableArray* dnsListIPV4 = [NSMutableArray array];
+    NSMutableArray* dnsListIPV6 = [NSMutableArray array];
+    res_state res = malloc(sizeof(struct __res_state));
+    int result = res_ninit(res);
+    if (result == 0) {
+        int capacity = res->nscount * sizeof(union res_sockaddr_union);
+        union res_sockaddr_union* addrUnion = malloc(capacity);
+        res_getservers(res, addrUnion, res->nscount);
+        for (int i = 0; i < res->nscount; i++) {
+            if (addrUnion[i].sin.sin_family == AF_INET) {
+                char ip[INET_ADDRSTRLEN];
+                const char* ipStr = inet_ntop(AF_INET, &(addrUnion[i].sin.sin_addr), ip, INET_ADDRSTRLEN);
+                NSString* ipStringObject = ipStr ? [NSString stringWithUTF8String:ipStr] : nil;
+                if (ipStringObject) {
+                    if (withPort) {
+                        int port = ntohs(addrUnion[i].sin.sin_port);
+                        ipStringObject = [ipStringObject stringByAppendingFormat:@":%d", port];
+                    }
+                    [dnsListIPV4 addObject:ipStringObject];
+                }
+            } else if (addrUnion[i].sin6.sin6_family == AF_INET6) {
+                char ip[INET6_ADDRSTRLEN];
+                const char* ipStr = inet_ntop(AF_INET6, &(addrUnion[i].sin6.sin6_addr), ip, INET6_ADDRSTRLEN);
+                NSString* ipStringObject = ipStr ? [NSString stringWithUTF8String:ipStr] : nil;
+                if (ipStringObject) {
+                    if (withPort) {
+                        int port = ntohs(addrUnion[i].sin6.sin6_port);
+                        ipStringObject = [NSString stringWithFormat:@"[%@]:%d", ipStringObject, port];
+                    }
+                    [dnsListIPV6 addObject:ipStringObject];
+                }
+            }
+        }
+        free(addrUnion);
+        res_ndestroy(res);
+    }
+    free(res);
+    return @{ @"IPv4" : dnsListIPV4, @"IPv6" : dnsListIPV6 };
 }
 ```
