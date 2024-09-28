@@ -181,7 +181,7 @@ Proxy settings
 }
 
 - (NSArray<NSString*>*)collectDnsServers {
-    NSArray* sysDns = [Global systemDnsListWithPort:NO][@"IPv4"];
+    NSArray* sysDns = [[self class] systemDnsListWithPort:NO][@"IPv4"];
     NSMutableArray* dnsServers = [NSMutableArray array];
     [dnsServers addObject:@"127.0.0.1"];                          // localhost to forward DNS queries to dns2socks
     [dnsServers addObjectsFromArray:@[ @"8.8.8.8", @"8.8.4.4" ]]; // Google DNS
