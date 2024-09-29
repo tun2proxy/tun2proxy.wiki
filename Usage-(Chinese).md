@@ -9,10 +9,10 @@
 
   如果你已经安装好了 [Rust](https://rustup.rs/), 你可以编译出 tun2proxy 的可执行文件.
   ```bash
-  git clone https://github.com/blechschmidt/tun2proxy.git
+  git clone https://github.com/tun2proxy/tun2proxy.git
   cd tun2proxy
   cargo build --release
-  cp target/release/tun2proxy /usr/local/bin/
+  cp target/release/tun2proxy-bin /usr/local/bin/
   ```
   这时的可执行文件位于目录 `target/release` 和 `/usr/local/bin` 之中.
 
@@ -33,12 +33,12 @@
 
 - 如果你的代理软件服务端是 `SOCKS5` 类型, 还支持 `UDP` 转发, 并且它跑在 你的远程 `VPS` 上, 假设地址是 `123.45.67.89:1080`, 那么你可以这样运行 tun2proxy.
   ```
-  sudo tun2proxy --setup --proxy socks5://123.45.67.89:1080
+  sudo tun2proxy-bin --setup --proxy socks5://123.45.67.89:1080
   ```
 
 - 如果你的代理软件服务端是 `SOCKS5` 类型, 但 **不** 支持 `UDP` 转发, 它跑在 远程 `VPS` 上, 假设地址是 `123.45.67.89:1080`, 那么你可以这样运行 tun2proxy.
   ```
-  sudo tun2proxy --setup --proxy socks5://123.45.67.89:1080 --dns over-tcp
+  sudo tun2proxy-bin --setup --proxy socks5://123.45.67.89:1080 --dns over-tcp
   ```
   参数 `--dns over-tcp` 是为了让 tun2proxy 使用 TCP 协议来转发 DNS 请求.
   > 注意: 这里仅仅是转发 DNS 请求, 其它的 UDP 数据包仍然会被丢弃.
@@ -48,17 +48,17 @@
   类似 [overtls](https://github.com/ShadowsocksR-Live/overtls);
   那么你可以这样运行 tun2proxy.
   ```
-  sudo tun2proxy --setup --proxy socks5://127.0.0.1:1080 --bypass 123.45.67.89
+  sudo tun2proxy-bin --setup --proxy socks5://127.0.0.1:1080 --bypass 123.45.67.89
   ```
   参数 `--bypass` 是为了让系统路由表对目标地址是 `123.45.67.89` 的数据包不经 tun2proxy 而是直接发往当前活动网卡的网关.
   这个参数可以出现多次, 如 `--bypass 123.45.67.89 --bypass 12.34.56.00/24`, 表示可以放行多个地址.
 
 - 如果你不希望 tun2proxy 以 `root` 权限运行, 你可以去掉 `sudo` 前缀 和 `--setup` 参数, 这样 tun2proxy 将以普通用户权限运行,
   ```
-  tun2proxy --proxy socks5://127.0.0.1:1080 --bypass 123.45.67.89
+  tun2proxy-bin --proxy socks5://127.0.0.1:1080 --bypass 123.45.67.89
   ```
   但在运行 `tun2proxy` 之前, 你还是需要以 `root` 权限手动配置路由表, 以期让 tun2proxy 能够正常工作.
-  参看 [这个脚本](https://github.com/blechschmidt/tun2proxy/blob/master/scripts/linux.sh),
+  参看 [这个脚本](https://github.com/tun2proxy/tun2proxy/blob/master/scripts/linux.sh),
   这种看似奇怪的工作方式是为了方便开发调试 `tun2proxy`, 对普通用户意义不大.
   因此推荐你一直使用 `sudo` 前缀和 `--setup` 参数.
 
@@ -68,9 +68,9 @@
 
 `tun2proxy` 必须以 `管理员` 权限运行, 因此无论你是否指定参数 `--setup`，`tun2proxy` 都将自动配置好路由表.
 
-你需要以管理员权限运行 `cmd` 或 `PowerShell`, 然后运行 `tun2proxy`.
+以管理员权限运行 `cmd` 或 `PowerShell`, 然后运行 `tun2proxy`.
 ```
-tun2proxy --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
+tun2proxy-bin --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
 ```
 > 在 windows 10 和以上平臺上，可以自行安裝 `sudo` 程序來模擬 `Linux` 的類似行爲，首先安裝 `gsudo`
 > ```bash
@@ -78,7 +78,7 @@ tun2proxy --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/2
 > ```
 > 然後就可以從普通權限的 `cmd` 或 `PowerShell` 命令行下執行 `tun2proxy` 了
 > ```bash
-> sudo tun2proxy --setup --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
+> sudo tun2proxy-bin --setup --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
 > ```
 
 ## macOS 平臺
@@ -89,7 +89,7 @@ tun2proxy --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/2
 
 以如下方式运行 `tun2proxy`.
 ```
-sudo tun2proxy --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
+sudo tun2proxy-bin --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
 ```
 需要注意的是, 如果你想自己输入虚拟网卡的名字, 你可以使用如 `--tun utun2` 这样的参数,
 其中的名字必须是以 `utun` 开头, 后面的数字可以是任意的, 但必须是未被使用的.
