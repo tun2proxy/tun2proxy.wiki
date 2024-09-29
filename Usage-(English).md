@@ -12,7 +12,7 @@
   git clone https://github.com/blechschmidt/tun2proxy.git
   cd tun2proxy
   cargo build --release
-  cp target/release/tun2proxy /usr/local/bin/
+  cp target/release/tun2proxy-bin /usr/local/bin/
   ```
   The executable is located in the `target/release` directory and `/usr/local/bin/`.
 
@@ -34,13 +34,13 @@
 - If your proxy server is of type `SOCKS5` and supports `UDP` forwarding,
   and it runs on your remote `VPS` at `123.45.67.89:1080` you can run tun2proxy like this.
   ```
-  sudo tun2proxy --setup --proxy socks5://123.45.67.89:1080
+  sudo tun2proxy-bin --setup --proxy socks5://123.45.67.89:1080
   ```
 
 - If your proxy server is of type `SOCKS5` but **does not** support `UDP` forwarding,
   and it runs on your remote `VPS` at `123.45.67.89:1080` you can run tun2proxy like this.
   ```
-  sudo tun2proxy --setup --proxy socks5://123.45.67.89:1080 --dns over-tcp
+  sudo tun2proxy-bin --setup --proxy socks5://123.45.67.89:1080 --dns over-tcp
   ```
   The `--dns over-tcp` parameter is to make tun2proxy use TCP to forward DNS requests.
   > Note: This only forwards DNS requests, other UDP packets are still discarded.
@@ -49,7 +49,7 @@
   and it also acts as a client communicating with a remote sever at `123.45.67.89` on VPS,
   similar to [overtls](https://github.com/ShadowsocksR-Live/overtls), you can run tun2proxy like this.
   ```
-  sudo tun2proxy --setup --proxy socks5://127.0.0.1:1080 --bypass 123.45.67.89
+  sudo tun2proxy-bin --setup --proxy socks5://127.0.0.1:1080 --bypass 123.45.67.89
   ```
   The `--bypass` parameter is to make the system routing bypass tun2proxy for packets with the destination address `123.45.67.89`.
   This parameter can be used multiple times, like `--bypass 123.45.67.89 --bypass 12.34.56.00/24`, to bypass multiple addresses.
@@ -57,10 +57,10 @@
 - If you don't want to run tun2proxy as `root`, you can remove the `sudo` prefix and the `--setup` parameter.
   In this way tun2proxy will run with user permissions,
   ```
-  tun2proxy --proxy socks5://127.0.0.1:1080 --bypass 123.45.67.89
+  tun2proxy-bin --proxy socks5://127.0.0.1:1080 --bypass 123.45.67.89
   ```
   But before you run `tun2proxy`, you still need to manually configure the routing table with `root` permissions
-  to make tun2proxy work properly. See [this script](https://github.com/blechschmidt/tun2proxy/blob/master/scripts/linux.sh).
+  to make tun2proxy work properly. See [this script](https://github.com/tun2proxy/tun2proxy/blob/master/scripts/linux.sh).
   This seemingly strange way of working is to facilitate the development of tun2proxy, which is not meaningful for ordinary users.
   Therefore, it is recommended that you always use the `sudo` prefix and the `--setup` parameter.
 
@@ -70,9 +70,9 @@ Most operations are similar to those on the Linux platform (so please read the L
 
 `tun2proxy` needs to be run with `administrator` permissions always, so the `--setup` parameter no longer needed. `tun2proxy` will always configure the routing table.
 
-You need to run `cmd` or `PowerShell` with `administrator` permissions and then run `tun2proxy`.
+You need to run `cmd` or `PowerShell` with `administrator` permissions and then run `tun2proxy-bin`.
 ```
-tun2proxy --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
+tun2proxy-bin --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
 ```
 > On Windows 10 and above, you can install the `sudo` program to simulate similar behavior to `Linux`. First install `gsudo`.
 > ```bash
@@ -80,7 +80,7 @@ tun2proxy --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/2
 > ```
 > Then you can run `tun2proxy` from the command line of the normal privilege level `cmd`.
 > ```bash
-> sudo tun2proxy --setup --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
+> sudo tun2proxy-bin --setup --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
 > ```
 
 ## macOS
@@ -91,7 +91,7 @@ Most operations are similar to those on the Linux platform (so please read the L
 
 Run `tun2proxy` like this.
 ```
-sudo tun2proxy --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
+sudo tun2proxy-bin --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
 ```
 
 It should be noted that if you want to enter the name of the virtual network card yourself,
