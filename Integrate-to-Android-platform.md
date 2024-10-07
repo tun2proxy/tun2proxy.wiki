@@ -45,9 +45,7 @@
 
 ## put the `tun2proxy` binary into the project
 
-- download the `tun2proxy` android binary
-
-  [Download the `tun2proxy` android binary](https://github.com/tun2proxy/tun2proxy/releases/latest/download/tun2proxy-android-libs.zip)
+- [Download the `tun2proxy` android binary](https://github.com/tun2proxy/tun2proxy/releases/latest/download/tun2proxy-android-libs.zip)
 
 - create `jniLibs` directory in the `app` directory
 
