@@ -187,6 +187,18 @@ exit ${RETVAL}
 
 </details>
 
+Some commands
+
+```bash
+sudo chmod +x /usr/lib/systemd/system/tun2proxy.service
+sudo chmod +x /etc/init.d/tun2proxy
+
+sudo systemctl daemon-reload
+
+sudo systemctl enable tun2proxy
+sudo systemctl start tun2proxy
+```
+
 ## Windows
 
 Most operations are similar to those on the Linux platform (so please read the Linux section above before continuing below), with only a few minor differences.
