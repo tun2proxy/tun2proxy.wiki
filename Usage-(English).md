@@ -64,10 +64,10 @@
   This seemingly strange way of working is to facilitate the development of tun2proxy, which is not meaningful for ordinary users.
   Therefore, it is recommended that you always use the `sudo` prefix and the `--setup` parameter.
 
-### run as service
+### run as a service
 <details>
 
-<summary>File `/usr/lib/systemd/system/tun2proxy.service`</summary>
+<summary>File /usr/lib/systemd/system/tun2proxy.service</summary>
 
 ```ini
 [Unit]
@@ -93,7 +93,7 @@
 
 <details>
 
-<summary>File `/etc/init.d/tun2proxy`</summary>
+<summary>File /etc/init.d/tun2proxy</summary>
 
 ```bash
 #!/bin/bash
