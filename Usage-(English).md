@@ -65,8 +65,8 @@
   Therefore, it is recommended that you always use the `sudo` prefix and the `--setup` parameter.
 
 ### run as service
-
-File `/usr/lib/systemd/system/tun2proxy.service`
+<details>
+<summary>File `/usr/lib/systemd/system/tun2proxy.service`</summary>
 ```ini
 [Unit]
     Description=tun2proxy
@@ -86,7 +86,10 @@ File `/usr/lib/systemd/system/tun2proxy.service`
 [Install]
     WantedBy=multi-user.target
 ```
-File `/etc/init.d/tun2proxy`
+</details>
+
+<details>
+<summary>File `/etc/init.d/tun2proxy`</summary>
 ```bash
 #!/bin/bash
 
@@ -176,6 +179,7 @@ esac
 
 exit ${RETVAL}
 ```
+</details>
 
 ## Windows
 
