@@ -66,7 +66,9 @@
 
 ### run as service
 <details>
+
 <summary>File `/usr/lib/systemd/system/tun2proxy.service`</summary>
+
 ```ini
 [Unit]
     Description=tun2proxy
@@ -86,10 +88,13 @@
 [Install]
     WantedBy=multi-user.target
 ```
+
 </details>
 
 <details>
+
 <summary>File `/etc/init.d/tun2proxy`</summary>
+
 ```bash
 #!/bin/bash
 
@@ -179,6 +184,7 @@ esac
 
 exit ${RETVAL}
 ```
+
 </details>
 
 ## Windows
