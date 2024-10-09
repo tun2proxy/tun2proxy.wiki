@@ -64,6 +64,119 @@
   This seemingly strange way of working is to facilitate the development of tun2proxy, which is not meaningful for ordinary users.
   Therefore, it is recommended that you always use the `sudo` prefix and the `--setup` parameter.
 
+### run as service
+
+File `/usr/lib/systemd/system/tun2proxy.service`
+```ini
+[Unit]
+    Description=tun2proxy
+    After=network.target
+
+[Service]
+    Type=forking
+    ExecStart=/etc/init.d/tun2proxy start
+    ExecReload=/etc/init.d/tun2proxy restart
+    ExecStop=/etc/init.d/tun2proxy stop
+    PrivateTmp=true
+    Restart=on-failure
+    RestartSec=35s
+    LimitNOFILE=1000000
+    LimitCORE=infinity
+
+[Install]
+    WantedBy=multi-user.target
+```
+File `/etc/init.d/tun2proxy`
+```bash
+#!/bin/bash
+
+### BEGIN INIT INFO
+# Provides:          tun2proxy
+# Required-Start:    $network $syslog
+# Required-Stop:     $network
+# Default-Start:     2 3 4 5
+# Default-Stop:      0 1 6
+# Description:       Start or stop the tun2proxy service
+### END INIT INFO
+
+NAME=tun2proxy
+SVC_BIN_PATH=/usr/local/bin/tun2proxy-bin
+
+command_start="${SVC_BIN_PATH} -p socks5://127.0.0.1:1080 -s -b 6.1.0.0/16 -v trace --exit-on-fatal-error --daemonize"
+
+PID=0
+RETVAL=0
+
+function check_running(){
+    PID=$(ps -ef | grep -v grep | grep -i "${SVC_BIN_PATH}" | awk '{print $2}' | tail -n 1)
+    if [ -n "${PID}" ]; then
+        return 0
+    else
+        return 1
+    fi
+}
+
+function do_start(){
+    check_running
+    if [ $? -eq 0 ]; then
+        echo "${NAME} (pid ${PID}) is already running..."
+        exit 0
+    else
+        ${command_start}
+        RETVAL=$?
+        if [ ${RETVAL} -eq 0 ]; then
+            echo "Starting ${NAME} success"
+        else
+            echo "Starting ${NAME} failed"
+        fi
+    fi
+}
+
+function do_stop(){
+    check_running
+    if [ $? -eq 0 ]; then
+        kill ${PID}
+        RETVAL=$?
+        if [ ${RETVAL} -eq 0 ]; then
+            echo "Stopping ${NAME} success"
+        else
+            echo "Stopping ${NAME} failed"
+        fi
+    else
+        echo "${NAME} is stopped"
+        RETVAL=1
+    fi
+}
+
+function do_status(){
+    check_running
+    if [ $? -eq 0 ]; then
+        echo "${NAME} (pid ${PID}) is running..."
+    else
+        echo "${NAME} is stopped"
+        RETVAL=1
+    fi
+}
+
+function do_restart(){
+    do_stop
+    sleep 0.5
+    do_start
+}
+
+case "${1}" in
+    start|stop|restart|status)
+        do_${1}
+        ;;
+    *)
+        echo "Usage: ${0} { start | stop | restart | status }"
+        RETVAL=1
+        ;;
+esac
+
+exit ${RETVAL}
+```
+
 ## Windows
 
 Most operations are similar to those on the Linux platform (so please read the Linux section above before continuing below), with only a few minor differences.
