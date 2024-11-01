@@ -1,3 +1,5 @@
+[This issue](https://github.com/tun2proxy/tun2proxy/issues/157) explains the design logic of the code.
+
 Sample code.
 ```Objc
 - (void)startTunnelWithOptions:(NSDictionary*)options completionHandler:(void (^)(NSError*))completionHandler {
