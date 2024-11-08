@@ -32,6 +32,7 @@ The explanation illustrated in the following figure:
 - On the local machine, run tun2proxy with the `--udpgw-server` option.
   Here we assume you have a SOCKS5 proxy server running on `your-proxy-server:1080`.
   ```bash
+  echo "running tun2proxy"
 
   sudo tun2proxy-bin --setup --proxy socks5://your-proxy-server:1080 --bypass your-proxy-server-ip --udpgw-server 34.56.78.90:7300
   ```
