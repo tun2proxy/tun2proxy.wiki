@@ -20,6 +20,7 @@ The explanation illustrated in the following figure:
 - Install the UDPGW server on the any remote VPS, assuming the address is `34.56.78.90`.
   ```bash
   sudo apt install -y unzip wget
+
   wget https://github.com/tun2proxy/tun2proxy/releases/latest/download/tun2proxy-x86_64-unknown-linux-musl.zip
   unzip tun2proxy-x86_64-unknown-linux-musl.zip
   sudo mv ./udpgw-server /usr/local/bin/
