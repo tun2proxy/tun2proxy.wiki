@@ -17,7 +17,7 @@ The explanation illustrated in the following figure:
 
 ## How to use UDPGW
 
-- Install the UDPGW server on the any remote VPS, assuming the address is `34.56.78.90`.
+- Install the UDPGW server on any remote VPS, assuming the address is `34.56.78.90`.
   ```bash
   sudo apt install -y unzip wget
 

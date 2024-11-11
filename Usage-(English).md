@@ -64,6 +64,10 @@
   This seemingly strange way of working is to facilitate the development of tun2proxy, which is not meaningful for ordinary users.
   Therefore, it is recommended that you always use the `sudo` prefix and the `--setup` parameter.
 
+- If you want to use an HTTP(S) proxy, or your SOCKS5 proxy server does not support UDP forwarding,
+  but you still want `tun2proxy` to forward UDP packets, you can enable the `UDPGW` feature of `tun2proxy`.
+  For specific details, please refer to [here](UDP-gateway-feature).
+
 ### run as a service
 <details>
 

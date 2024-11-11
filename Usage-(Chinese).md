@@ -62,6 +62,9 @@
   这种看似奇怪的工作方式是为了方便开发调试 `tun2proxy`, 对普通用户意义不大.
   因此推荐你一直使用 `sudo` 前缀和 `--setup` 参数.
 
+- 如果你希望使用 HTTP(S) 代理, 或者你的 SOCKS5 代理服务端不支持 UDP 转发, 但是你还无论如何就是想 `tun2proxy` 能转发 UDP 数据包,
+  你可以启用 `tun2proxy` 的 `UDPGW` 功能. 具体细节请参看 [这里](UDP-gateway-feature).
+
 ## Windows 平臺
 
 绝大多数操作 与 Linux 平台类似（因此，在繼續看下面的內容之前，請先看完上面 Linux 小節的敘述）, 仅有 几点小差别.
