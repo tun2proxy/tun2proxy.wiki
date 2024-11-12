@@ -27,7 +27,7 @@ The explanation illustrated in the following figure:
   ```
 - Run the UDPGW server, listening on `34.56.78.90:7300`.
   ```bash
-  sudo udpgw-server -l 0.0.0.0:7300 --daemonize
+  udpgw-server -l 0.0.0.0:7300 --daemonize
   ```
 - On the local machine, run tun2proxy with the `--udpgw-server` option.
   Here we assume you have a SOCKS5 proxy server running on `your-proxy-server:1080`.
