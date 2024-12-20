@@ -132,7 +132,7 @@
       // call the tun2proxy_with_fd_run function
       const char *nativeString = env->GetStringUTFChars(proxy_url, NULL);
       int r = t2p_run(nativeString, tun_fd, close_fd_on_drop, false, tun_mtu,
-                      (Tun2proxyDns)verbosity, (Tun2proxyVerbosity)dns_strategy);
+                      (Tun2proxyDns)dns_strategy, (Tun2proxyVerbosity)verbosity);
       env->ReleaseStringUTFChars(proxy_url, nativeString);
 
       // dlclose(t2p_handle);
