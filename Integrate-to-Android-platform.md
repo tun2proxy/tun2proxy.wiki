@@ -22,8 +22,8 @@
   public class MainActivity extends AppCompatActivity {
       // ...
       static public native int startTun2proxy(String proxyUrl, int tunFd,
-          boolean close_fd_on_drop, char tunMtu, int verbosity,
-          int dnsStrategy);
+          boolean close_fd_on_drop, char tunMtu, int dnsStrategy,
+          int verbosity);
   }
   ```
 - then click the `startTun2proxy` function and press `Alt+Shift+Enter` to create the native function in the `C` file.
@@ -37,8 +37,8 @@
   Java_com_mygroup_myapp_MainActivity_startTun2proxy(
           JNIEnv *env, jclass clazz, jstring proxy_url,
           jint tun_fd, jboolean close_fd_on_drop,
-          jchar tun_mtu, jint verbosity,
-          jint dns_strategy) {
+          jchar tun_mtu, jint dns_strategy,
+          jint verbosity) {
       // TODO: implement startTun2proxy()
   }
   ```
@@ -111,8 +111,8 @@
           JNIEnv *env, jclass clazz,
           jstring proxy_url,
           jint tun_fd, jboolean close_fd_on_drop,
-          jchar tun_mtu, jint verbosity,
-          jint dns_strategy) {
+          jchar tun_mtu, jint dns_strategy,
+          jint verbosity) {
       if (t2p_handle) {
           return -3;
       }
@@ -161,7 +161,7 @@
                       int tunFd = 3;
                       int verbosity = 3; // info level
                       int dnsStrategy = 2; // direct DNS query
-                      MainActivity.startTun2proxy(proxyUrl, tunFd, false, (char) 1500, verbosity, dnsStrategy);
+                      MainActivity.startTun2proxy(proxyUrl, tunFd, false, (char) 1500, dnsStrategy, verbosity);
                   }
               });
               tun2proxyThread.start();
