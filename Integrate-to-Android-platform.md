@@ -22,7 +22,7 @@
   public class MainActivity extends AppCompatActivity {
       // ...
       static public native int startTun2proxy(String proxyUrl, int tunFd,
-          boolean close_fd_on_drop, char tunMtu, int dnsStrategy,
+          boolean close_fd_on_drop, char tunMtu, int dns_strategy,
           int verbosity);
   }
   ```
@@ -160,8 +160,8 @@
                       String proxyUrl = "socks5://127.0.0.1:1080";
                       int tunFd = 3;
                       int verbosity = 3; // info level
-                      int dnsStrategy = 2; // direct DNS query
-                      MainActivity.startTun2proxy(proxyUrl, tunFd, false, (char) 1500, dnsStrategy, verbosity);
+                      int dns_strategy = 2; // direct DNS query
+                      MainActivity.startTun2proxy(proxyUrl, tunFd, false, (char) 1500, dns_strategy, verbosity);
                   }
               });
               tun2proxyThread.start();
