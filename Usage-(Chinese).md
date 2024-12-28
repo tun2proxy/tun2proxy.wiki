@@ -73,7 +73,7 @@
 
 以管理员权限运行 `cmd` 或 `PowerShell`, 然后运行 `tun2proxy`.
 ```
-tun2proxy-bin --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
+tun2proxy-bin --setup --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
 ```
 > 在 windows 10 和以上平臺上，可以自行安裝 `sudo` 程序來模擬 `Linux` 的類似行爲，首先安裝 `gsudo`
 > ```bash
@@ -92,7 +92,7 @@ tun2proxy-bin --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6
 
 以如下方式运行 `tun2proxy`.
 ```
-sudo tun2proxy-bin --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
+sudo tun2proxy-bin --setup --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
 ```
 需要注意的是, 如果你想自己输入虚拟网卡的名字, 你可以使用如 `--tun utun2` 这样的参数,
 其中的名字必须是以 `utun` 开头, 后面的数字可以是任意的, 但必须是未被使用的.
