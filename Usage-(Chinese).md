@@ -65,6 +65,142 @@
 - 如果你希望使用 HTTP(S) 代理, 或者你的 SOCKS5 代理服务端不支持 UDP 转发, 但是你还无论如何就是想 `tun2proxy` 能转发 UDP 数据包,
   你可以启用 `tun2proxy` 的 `UDPGW` 功能. 具体细节请参看 [这里](UDP-gateway-feature).
 
+### 以服務的方式運行
+
+<details>
+
+<summary>文件 /usr/lib/systemd/system/tun2proxy.service</summary>
+
+```ini
+[Unit]
+    Description=tun2proxy
+    After=network.target
+
+[Service]
+    Type=forking
+    ExecStart=/etc/init.d/tun2proxy start
+    ExecReload=/etc/init.d/tun2proxy restart
+    ExecStop=/etc/init.d/tun2proxy stop
+    PrivateTmp=true
+    Restart=on-failure
+    RestartSec=35s
+    LimitNOFILE=1000000
+    LimitCORE=infinity
+
+[Install]
+    WantedBy=multi-user.target
+```
+
+</details>
+
+<details>
+
+<summary>文件 /etc/init.d/tun2proxy</summary>
+
+```bash
+#!/bin/bash
+
+### BEGIN INIT INFO
+# Provides:          tun2proxy
+# Required-Start:    $network $syslog
+# Required-Stop:     $network
+# Default-Start:     2 3 4 5
+# Default-Stop:      0 1 6
+# Description:       Start or stop the tun2proxy service
+### END INIT INFO
+
+NAME=tun2proxy
+SVC_BIN_PATH=/usr/local/bin/tun2proxy-bin
+
+command_start="${SVC_BIN_PATH} -p socks5://127.0.0.1:1080 -s -b 6.1.0.0/16 -v trace --exit-on-fatal-error --daemonize"
+
+PID=0
+RETVAL=0
+
+function check_running(){
+    PID=$(ps -ef | grep -v grep | grep -i "${SVC_BIN_PATH}" | awk '{print $2}' | tail -n 1)
+    if [ -n "${PID}" ]; then
+        return 0
+    else
+        return 1
+    fi
+}
+
+function do_start(){
+    check_running
+    if [ $? -eq 0 ]; then
+        echo "${NAME} (pid ${PID}) is already running..."
+        exit 0
+    else
+        ${command_start}
+        RETVAL=$?
+        if [ ${RETVAL} -eq 0 ]; then
+            echo "Starting ${NAME} success"
+        else
+            echo "Starting ${NAME} failed"
+        fi
+    fi
+}
+
+function do_stop(){
+    check_running
+    if [ $? -eq 0 ]; then
+        kill ${PID}
+        RETVAL=$?
+        if [ ${RETVAL} -eq 0 ]; then
+            echo "Stopping ${NAME} success"
+        else
+            echo "Stopping ${NAME} failed"
+        fi
+    else
+        echo "${NAME} is stopped"
+        RETVAL=1
+    fi
+}
+
+function do_status(){
+    check_running
+    if [ $? -eq 0 ]; then
+        echo "${NAME} (pid ${PID}) is running..."
+    else
+        echo "${NAME} is stopped"
+        RETVAL=1
+    fi
+}
+
+function do_restart(){
+    do_stop
+    sleep 0.5
+    do_start
+}
+
+case "${1}" in
+    start|stop|restart|status)
+        do_${1}
+        ;;
+    *)
+        echo "Usage: ${0} { start | stop | restart | status }"
+        RETVAL=1
+        ;;
+esac
+
+exit ${RETVAL}
+```
+
+</details>
+
+一些命令
+
+```bash
+sudo chmod +x /usr/lib/systemd/system/tun2proxy.service
+sudo chmod +x /etc/init.d/tun2proxy
+
+sudo systemctl daemon-reload
+
+sudo systemctl enable tun2proxy
+sudo systemctl start tun2proxy
+```
+
 ## Windows 平臺
 
 绝大多数操作 与 Linux 平台类似（因此，在繼續看下面的內容之前，請先看完上面 Linux 小節的敘述）, 仅有 几点小差别.
