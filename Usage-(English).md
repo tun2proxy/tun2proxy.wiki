@@ -211,7 +211,7 @@ Most operations are similar to those on the Linux platform (so please read the L
 
 You need to run `cmd` or `PowerShell` with `administrator` permissions and then run `tun2proxy-bin`.
 ```
-tun2proxy-bin --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
+tun2proxy-bin --setup --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
 ```
 > On Windows 10 and above, you can install the `sudo` program to simulate similar behavior to `Linux`. First install `gsudo`.
 > ```bash
@@ -230,7 +230,7 @@ Most operations are similar to those on the Linux platform (so please read the L
 
 Run `tun2proxy` like this.
 ```
-sudo tun2proxy-bin --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
+sudo tun2proxy-bin --setup --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypass 4.5.6.0/24
 ```
 
 It should be noted that if you want to enter the name of the virtual network card yourself,
