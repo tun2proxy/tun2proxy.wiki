@@ -52,7 +52,7 @@
   sudo tun2proxy-bin --setup --proxy socks5://127.0.0.1:1080 --bypass 123.45.67.89
   ```
   The `--bypass` parameter is to make the system routing bypass tun2proxy for packets with the destination address `123.45.67.89`.
-  This parameter can be used multiple times, like `--bypass 123.45.67.89 --bypass 12.34.56.00/24`, to bypass multiple addresses.
+  This parameter can be used multiple times, like `--bypass 123.45.67.89 --bypass 12.34.56.0/24`, to bypass multiple addresses.
 
 - If you don't want to run tun2proxy as `root`, you can remove the `sudo` prefix and the `--setup` parameter.
   In this way tun2proxy will run with user permissions,
