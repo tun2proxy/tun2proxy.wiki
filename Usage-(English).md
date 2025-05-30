@@ -207,7 +207,8 @@ sudo systemctl start tun2proxy
 
 Most operations are similar to those on the Linux platform (so please read the Linux section above before continuing below), with only a few minor differences.
 
-`tun2proxy` needs to be run with `administrator` permissions always, so the `--setup` parameter no longer needed. `tun2proxy` will always configure the routing table.
+`tun2proxy` needs to be run with `administrator` permissions always. 
+The parameter `--setup` indicates whether to automatically configure the routing table; if not set, you have to handle the system routing table yourself.
 
 You need to run `cmd` or `PowerShell` with `administrator` permissions and then run `tun2proxy-bin`.
 ```
@@ -226,7 +227,8 @@ tun2proxy-bin --setup --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypa
 
 Most operations are similar to those on the Linux platform (so please read the Linux section above before continuing below), with only a few minor differences.
 
-`tun2proxy` needs to be run with `root` permissions always, so the `--setup` parameter no longer needed. `tun2proxy` will always configure the routing table.
+`tun2proxy` needs to be run with `root` permissions always.
+The parameter `--setup` indicates whether to automatically configure the routing table; if not set, you have to handle the system routing table yourself.
 
 Run `tun2proxy` like this.
 ```
