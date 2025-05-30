@@ -205,7 +205,7 @@ sudo systemctl start tun2proxy
 
 绝大多数操作 与 Linux 平台类似（因此，在繼續看下面的內容之前，請先看完上面 Linux 小節的敘述）, 仅有 几点小差别.
 
-`tun2proxy` 必须以 `管理员` 权限运行, 因此无论你是否指定参数 `--setup`，`tun2proxy` 都将自动配置好路由表.
+`tun2proxy` 必须以 `管理员` 权限运行。 是否設置参数 `--setup` 表明是否自动配置路由表；如果不設置，用戶得自行處理系統路由表。
 
 以管理员权限运行 `cmd` 或 `PowerShell`, 然后运行 `tun2proxy`.
 ```
@@ -224,7 +224,7 @@ tun2proxy-bin --setup --proxy socks5://123.45.67.89:1080 --bypass 1.2.3.4 --bypa
 
 绝大多数操作 与 Linux 平台类似（因此，在繼續看下面的內容之前，請先看完上面 Linux 小節的敘述）, 仅有 几点小差别.
 
-`tun2proxy` 都必须以 `root` 权限运行, 因此无论你是否指定参数 `--setup`，`tun2proxy` 都将自动配置好路由表.
+`tun2proxy` 都必须以 `root` 权限运行。  是否設置参数 `--setup` 表明是否自动配置路由表；如果不設置，用戶得自行處理系統路由表。
 
 以如下方式运行 `tun2proxy`.
 ```
