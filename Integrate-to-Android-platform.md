@@ -1,5 +1,8 @@
 # how to integrate `tun2proxy` into Android project
 
+> [!NOTE]
+> For a version upgrade, the function declarations shown in this tutorial are no longer applicable.
+
 ## create a new Android project with native code support
 
 ![image](https://github.com/user-attachments/assets/e7d97775-c0b7-4e25-a266-bdc3a77e4a2c)
