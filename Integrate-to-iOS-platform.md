@@ -1,4 +1,5 @@
 [This issue](https://github.com/tun2proxy/tun2proxy/issues/157) explains the design logic of the code.
+And [this issue](https://github.com/tun2proxy/tun2proxy/issues/117) give some demonstration code.
 
 > [!NOTE]
 > For a version upgrade, the function declarations shown in this tutorial are no longer applicable.
