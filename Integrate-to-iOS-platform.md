@@ -255,7 +255,12 @@ Proxy settings
     free(res);
     return @{ @"IPv4" : dnsListIPV4, @"IPv6" : dnsListIPV6 };
 }
-```// #import <ifaddrs.h>
+```
+
+Another method to retrieve tunFD
+
+```ObjC
+// #import <ifaddrs.h>
 // #import <net/if.h>
 // #import <netdb.h>
 
@@ -267,9 +272,6 @@ Proxy settings
         } else {
             NSLog(@"PacketTunnelProvider: Interface not found by IP, falling back to prefix search");
         }
-
-        NSString* msg = [NSString stringWithFormat:@"Looking for fd for interface: %@", targetInterfaceName];
-        [self postWormholeMessage:msg verbose:Dns2socksVerbosity_Error];
 
         char buf[IFNAMSIZ] = { 0 };
         const char* utunPrefix = "utun";
@@ -327,6 +329,3 @@ Proxy settings
     return nil;
 }
 ```
-
-Another method to retrieve tunFD
-```ObjC
