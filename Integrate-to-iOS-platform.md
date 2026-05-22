@@ -255,4 +255,78 @@ Proxy settings
     free(res);
     return @{ @"IPv4" : dnsListIPV4, @"IPv6" : dnsListIPV6 };
 }
+```// #import <ifaddrs.h>
+// #import <net/if.h>
+// #import <netdb.h>
+
+- (int32_t)getTunFileDescriptor {
+    if (@available(iOS 15.0, *)) {
+        NSString* targetInterfaceName = [self getInterfaceNameForAddress:@"192.0.2.1"];
+        if (targetInterfaceName) {
+            NSLog(@"PacketTunnelProvider: Looking for fd for interface: %@", targetInterfaceName);
+        } else {
+            NSLog(@"PacketTunnelProvider: Interface not found by IP, falling back to prefix search");
+        }
+
+        NSString* msg = [NSString stringWithFormat:@"Looking for fd for interface: %@", targetInterfaceName];
+        [self postWormholeMessage:msg verbose:Dns2socksVerbosity_Error];
+
+        char buf[IFNAMSIZ] = { 0 };
+        const char* utunPrefix = "utun";
+
+        for (int32_t fd = 0; fd <= 1024; fd++) {
+            socklen_t len = (socklen_t)sizeof(buf);
+            if (getsockopt(fd, 2, 2, buf, &len) == 0) {
+                if (targetInterfaceName) {
+                    if ([targetInterfaceName isEqualToString:[NSString stringWithUTF8String:buf]]) {
+                        return fd;
+                    }
+                } else if (strncmp(buf, utunPrefix, 4) == 0) {
+                    return fd;
+                }
+            }
+        }
+        return -1;
+    }
+
+    return [[self.packetFlow valueForKeyPath:@"socket.fileDescriptor"] intValue];
+}
+
+- (NSString*)getInterfaceNameForAddress:(NSString*)address {
+    struct ifaddrs* ifaddr = NULL;
+    if (getifaddrs(&ifaddr) != 0) {
+        NSLog(@"PacketTunnelProvider: getifaddrs failed");
+        return nil;
+    }
+
+    struct ifaddrs* ptr = ifaddr;
+    while (ptr != NULL) {
+        struct ifaddrs interface = *ptr;
+        ptr = interface.ifa_next;
+
+        if (interface.ifa_addr == NULL) {
+            continue;
+        }
+
+        sa_family_t addrFamily = interface.ifa_addr->sa_family;
+        if (addrFamily == AF_INET || addrFamily == AF_INET6) {
+            char hostname[NI_MAXHOST] = { 0 };
+            socklen_t len = (socklen_t)interface.ifa_addr->sa_len;
+            if (getnameinfo(interface.ifa_addr, len, hostname, (socklen_t)sizeof(hostname), NULL, 0, NI_NUMERICHOST) == 0) {
+                NSString* ipString = [NSString stringWithUTF8String:hostname];
+                if ([ipString isEqualToString:address]) {
+                    NSString* interfaceName = [NSString stringWithUTF8String:interface.ifa_name];
+                    freeifaddrs(ifaddr);
+                    return interfaceName;
+                }
+            }
+        }
+    }
+
+    freeifaddrs(ifaddr);
+    return nil;
+}
 ```
+
+Another method to retrieve tunFD
+```ObjC
