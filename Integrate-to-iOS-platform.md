@@ -1,9 +1,6 @@
 [This issue](https://github.com/tun2proxy/tun2proxy/issues/157) explains the design logic of the code.
 And [this issue](https://github.com/tun2proxy/tun2proxy/issues/117) give some demonstration code.
 
-> [!NOTE]
-> For a version upgrade, the function declarations shown in this tutorial are no longer applicable.
-
 Sample code.
 ```Objc
 - (void)startTunnelWithOptions:(NSDictionary*)options completionHandler:(void (^)(NSError*))completionHandler {
@@ -20,12 +17,15 @@ Sample code.
 
     // Start tun2proxy, it's a TUN server
     dispatch_async(queue, ^{
-        NSString* proxy_url = [NSString stringWithFormat:@"socks5://127.0.0.1:%d", self->_s5_port];
-        const char* url = [proxy_url UTF8String];
+        NSString* url = [NSString stringWithFormat:@"socks5://%@", socks5_server];
         // tunFd will be owned by tun2proxy
         // use OverTcp strategy to avoid the error: "Can't assign requested address", it's only occurred on iOS
-        Tun2proxyDns strategy = Tun2proxyDns_OverTcp;
-        int res = tun2proxy_with_fd_run(url, tunFd, false, kTunnelMTU, strategy, (Tun2proxyVerbosity)verbose);
+        const char* dns = "over-tcp";
+        const char* v_str = verbose_string(verbose);
+        NSString* cli_args = [NSString stringWithFormat:@"t2p -s -p %@ --tun-fd %d -d %s -v %s", url, tunFd, dns, v_str];
+        // Whether exists packet information in packet from TUN device
+        bool packet_information = false;
+        int res = tun2proxy_run_with_cli_args(cli_args.UTF8String, kTunnelMTU, packet_information);
         if (0 != res) {
             NSString* msg = [NSString stringWithFormat:@"tun2proxy_with_fd_run error: %d", res];
             [self postWormholeMessage:msg verbose:Tun2proxyVerbosity_Error];
@@ -134,10 +134,30 @@ void tun2proxy_traffic_cb(const struct Tun2proxyTrafficStatus* status, void* ctx
 }
 
 - (void)stopTunnelWithReason:(NEProviderStopReason)reason completionHandler:(void (^)(void))completionHandler {
-    tun2proxy_with_fd_stop();
+    tun2proxy_stop();
     // ...
     _shouldStop = YES;
 }
+
+const char* verbose_string(enum OverTlsVerbosity v) {
+    switch (v) {
+    case OverTlsVerbosity_Off:
+        return "off";
+    case OverTlsVerbosity_Error:
+        return "error";
+    case OverTlsVerbosity_Warn:
+        return "warn";
+    case OverTlsVerbosity_Info:
+        return "info";
+    case OverTlsVerbosity_Debug:
+        return "debug";
+    case OverTlsVerbosity_Trace:
+        return "trace";
+    default:
+        return "unknown";
+    }
+}
+
 ```
 
 Proxy settings
