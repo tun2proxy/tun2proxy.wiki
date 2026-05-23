@@ -1,7 +1,126 @@
-[This issue](https://github.com/tun2proxy/tun2proxy/issues/157) explains the design logic of the code.
-And [this issue](https://github.com/tun2proxy/tun2proxy/issues/117) give some demonstration code.
+
+# New method
+
+1. retrieve tunFD
+
+```ObjC
+// #import <ifaddrs.h>
+// #import <net/if.h>
+// #import <netdb.h>
+
+- (int32_t)getTunFileDescriptorForAddress:(NSString*)address {
+    if (@available(iOS 15.0, *)) {
+        NSString* targetInterfaceName = [[self class] getInterfaceNameForAddress:address];
+
+        NSString* msg = [NSString stringWithFormat:@"Looking for fd for interface: %@", targetInterfaceName];
+        [self postWormholeMessage:msg verbose:OverTlsVerbosity_Info];
+
+        char buf[IFNAMSIZ] = { 0 };
+        const char* utunPrefix = "utun";
+
+        for (int32_t fd = 0; fd <= 1024; fd++) {
+            socklen_t len = (socklen_t)sizeof(buf);
+            if (getsockopt(fd, 2, 2, buf, &len) == 0) {
+                if (targetInterfaceName) {
+                    if ([targetInterfaceName isEqualToString:[NSString stringWithUTF8String:buf]]) {
+                        return fd;
+                    }
+                } else if (strncmp(buf, utunPrefix, 4) == 0) {
+                    return fd;
+                }
+            }
+        }
+        return -1;
+    }
+
+    return [[self.packetFlow valueForKeyPath:@"socket.fileDescriptor"] intValue];
+}
+
++ (NSString*)getInterfaceNameForAddress:(NSString*)address {
+    struct ifaddrs* ifaddr = NULL;
+    if (getifaddrs(&ifaddr) != 0) {
+        NSLog(@"PacketTunnelProvider: getifaddrs failed");
+        return nil;
+    }
+
+    struct ifaddrs* ptr = ifaddr;
+    while (ptr != NULL) {
+        struct ifaddrs interface = *ptr;
+        ptr = interface.ifa_next;
+
+        if (interface.ifa_addr == NULL) {
+            continue;
+        }
+
+        sa_family_t addrFamily = interface.ifa_addr->sa_family;
+        if (addrFamily == AF_INET || addrFamily == AF_INET6) {
+            char hostname[NI_MAXHOST] = { 0 };
+            socklen_t len = (socklen_t)interface.ifa_addr->sa_len;
+            if (getnameinfo(interface.ifa_addr, len, hostname, (socklen_t)sizeof(hostname), NULL, 0, NI_NUMERICHOST) == 0) {
+                NSString* ipString = [NSString stringWithUTF8String:hostname];
+                if ([ipString isEqualToString:address]) {
+                    NSString* interfaceName = [NSString stringWithUTF8String:interface.ifa_name];
+                    freeifaddrs(ifaddr);
+                    return interfaceName;
+                }
+            }
+        }
+    }
+
+    freeifaddrs(ifaddr);
+    return nil;
+}
+```
+
+2. use the tunFD from `getTunFileDescriptor`
+```ObjC
+- (void)startTunnelWithOptions:(NSDictionary*)options completionHandler:(void (^)(NSError*))completionHandler {
+    // ......
+
+    tun2proxy_set_traffic_status_callback(2, tun2proxy_traffic_cb, (__bridge void*)self);
+
+    // The final configuration is fixed here, and start reading and writing data from the tunnel
+    __weak typeof(self) weakSelf = self;
+    [self doSetupTunnel:^(NSError* _Nullable error) {
+        if (error) {
+            completionHandler(error);
+            return;
+        }
+        __strong typeof(self) strongSelf = weakSelf;
+
+        int32_t tunFd = [strongSelf getTunFileDescriptorForAddress:kTunnelIPv4];
+        NSString* msg = [NSString stringWithFormat:@"tun2proxy File Descriptor: %d", tunFd];
+        [strongSelf postWormholeMessage:msg verbose:Tun2proxyVerbosity_Warn];
+
+        // Start tun2proxy, it's a TUN server
+        dispatch_async(queue, ^{
+            NSString* url = [NSString stringWithFormat:@"socks5://%@", @"127.0.0.1:1080"];
+            // tunFd will be owned by tun2proxy
+            // use OverTcp strategy to avoid the error: "Can't assign requested address", it's only occurred on iOS
+            const char* dns = "over-tcp";
+            const char* v_str = "trace";
+            NSString* cli_args = [NSString stringWithFormat:@"t2p -s -p %@ --tun-fd %d -d %s -v %s", url, tunFd, dns, v_str];
+            // Whether exists packet information in packet from TUN device
+            bool packet_information = true;
+            int res = tun2proxy_run_with_cli_args(cli_args.UTF8String, kTunnelMTU, packet_information);
+            if (0 != res) {
+                NSString* msg = [NSString stringWithFormat:@"tun2proxy_with_fd_run error: %d", res];
+                [strongSelf postWormholeMessage:msg verbose:Tun2proxyVerbosity_Error];
+                exit(-4);
+            }
+        });
+
+        dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.5 * NSEC_PER_SEC));
+        dispatch_after(popTime, dispatch_get_main_queue(), ^(void) { completionHandler(nil); });
+    }];
+}
+```
+
 
 # Old method
+
+[This issue](https://github.com/tun2proxy/tun2proxy/issues/157) explains the design logic of the code.
+And [this issue](https://github.com/tun2proxy/tun2proxy/issues/117) give some demonstration code.
 
 Sample code.
 ```Objc
@@ -256,122 +375,5 @@ Proxy settings
     }
     free(res);
     return @{ @"IPv4" : dnsListIPV4, @"IPv6" : dnsListIPV6 };
-}
-```
-
-# New method
-
-1. retrieve tunFD
-
-```ObjC
-// #import <ifaddrs.h>
-// #import <net/if.h>
-// #import <netdb.h>
-
-- (int32_t)getTunFileDescriptorForAddress:(NSString*)address {
-    if (@available(iOS 15.0, *)) {
-        NSString* targetInterfaceName = [[self class] getInterfaceNameForAddress:address];
-
-        NSString* msg = [NSString stringWithFormat:@"Looking for fd for interface: %@", targetInterfaceName];
-        [self postWormholeMessage:msg verbose:OverTlsVerbosity_Info];
-
-        char buf[IFNAMSIZ] = { 0 };
-        const char* utunPrefix = "utun";
-
-        for (int32_t fd = 0; fd <= 1024; fd++) {
-            socklen_t len = (socklen_t)sizeof(buf);
-            if (getsockopt(fd, 2, 2, buf, &len) == 0) {
-                if (targetInterfaceName) {
-                    if ([targetInterfaceName isEqualToString:[NSString stringWithUTF8String:buf]]) {
-                        return fd;
-                    }
-                } else if (strncmp(buf, utunPrefix, 4) == 0) {
-                    return fd;
-                }
-            }
-        }
-        return -1;
-    }
-
-    return [[self.packetFlow valueForKeyPath:@"socket.fileDescriptor"] intValue];
-}
-
-+ (NSString*)getInterfaceNameForAddress:(NSString*)address {
-    struct ifaddrs* ifaddr = NULL;
-    if (getifaddrs(&ifaddr) != 0) {
-        NSLog(@"PacketTunnelProvider: getifaddrs failed");
-        return nil;
-    }
-
-    struct ifaddrs* ptr = ifaddr;
-    while (ptr != NULL) {
-        struct ifaddrs interface = *ptr;
-        ptr = interface.ifa_next;
-
-        if (interface.ifa_addr == NULL) {
-            continue;
-        }
-
-        sa_family_t addrFamily = interface.ifa_addr->sa_family;
-        if (addrFamily == AF_INET || addrFamily == AF_INET6) {
-            char hostname[NI_MAXHOST] = { 0 };
-            socklen_t len = (socklen_t)interface.ifa_addr->sa_len;
-            if (getnameinfo(interface.ifa_addr, len, hostname, (socklen_t)sizeof(hostname), NULL, 0, NI_NUMERICHOST) == 0) {
-                NSString* ipString = [NSString stringWithUTF8String:hostname];
-                if ([ipString isEqualToString:address]) {
-                    NSString* interfaceName = [NSString stringWithUTF8String:interface.ifa_name];
-                    freeifaddrs(ifaddr);
-                    return interfaceName;
-                }
-            }
-        }
-    }
-
-    freeifaddrs(ifaddr);
-    return nil;
-}
-```
-
-2. use the tunFD from `getTunFileDescriptor`
-```ObjC
-- (void)startTunnelWithOptions:(NSDictionary*)options completionHandler:(void (^)(NSError*))completionHandler {
-    // ......
-
-    tun2proxy_set_traffic_status_callback(2, tun2proxy_traffic_cb, (__bridge void*)self);
-
-    // The final configuration is fixed here, and start reading and writing data from the tunnel
-    __weak typeof(self) weakSelf = self;
-    [self doSetupTunnel:^(NSError* _Nullable error) {
-        if (error) {
-            completionHandler(error);
-            return;
-        }
-        __strong typeof(self) strongSelf = weakSelf;
-
-        int32_t tunFd = [strongSelf getTunFileDescriptorForAddress:kTunnelIPv4];
-        NSString* msg = [NSString stringWithFormat:@"tun2proxy File Descriptor: %d", tunFd];
-        [strongSelf postWormholeMessage:msg verbose:Tun2proxyVerbosity_Warn];
-
-        // Start tun2proxy, it's a TUN server
-        dispatch_async(queue, ^{
-            NSString* url = [NSString stringWithFormat:@"socks5://%@", @"127.0.0.1:1080"];
-            // tunFd will be owned by tun2proxy
-            // use OverTcp strategy to avoid the error: "Can't assign requested address", it's only occurred on iOS
-            const char* dns = "over-tcp";
-            const char* v_str = "trace";
-            NSString* cli_args = [NSString stringWithFormat:@"t2p -s -p %@ --tun-fd %d -d %s -v %s", url, tunFd, dns, v_str];
-            // Whether exists packet information in packet from TUN device
-            bool packet_information = true;
-            int res = tun2proxy_run_with_cli_args(cli_args.UTF8String, kTunnelMTU, packet_information);
-            if (0 != res) {
-                NSString* msg = [NSString stringWithFormat:@"tun2proxy_with_fd_run error: %d", res];
-                [strongSelf postWormholeMessage:msg verbose:Tun2proxyVerbosity_Error];
-                exit(-4);
-            }
-        });
-
-        dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.5 * NSEC_PER_SEC));
-        dispatch_after(popTime, dispatch_get_main_queue(), ^(void) { completionHandler(nil); });
-    }];
 }
 ```
