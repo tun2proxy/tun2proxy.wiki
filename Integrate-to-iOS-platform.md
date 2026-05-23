@@ -72,7 +72,7 @@
 }
 ```
 
-2. use the tunFD from `getTunFileDescriptor`
+2. use the tunFD from `getTunFileDescriptorForAddress`
 ```ObjC
 - (void)startTunnelWithOptions:(NSDictionary*)options completionHandler:(void (^)(NSError*))completionHandler {
     // ......
