@@ -12,8 +12,7 @@ which will decapsulate the TCP datagrams to original UDP datagrams or DNS querie
 
 The explanation illustrated in the following figure:
 
-![image](https://github.com/user-attachments/assets/49ae9547-6b61-427b-b3f8-e88cb4c87bde)
-
+![image](https://github.com/user-attachments/assets/67a31df0-d0d0-43a0-b437-f6ce980ce75d)
 
 ## How to use UDPGW
 
