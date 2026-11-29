@@ -86,7 +86,7 @@
     PrivateTmp=true
     Restart=on-failure
     RestartSec=35s
-    LimitNOFILE=1000000
+    LimitNOFILE=65536
     LimitCORE=infinity
 
 [Install]
