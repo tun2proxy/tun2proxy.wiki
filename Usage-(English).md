@@ -68,139 +68,83 @@
   but you still want `tun2proxy` to forward UDP packets, you can enable the `UDPGW` feature of `tun2proxy`.
   For specific details, please refer to [here](UDP-gateway-feature).
 
-### run as a service
-<details>
+### Run as a service
 
-<summary>File /usr/lib/systemd/system/tun2proxy.service</summary>
+To run `tun2proxy-bin` as a `systemd` service, create the unit file `/etc/systemd/system/tun2proxy.service`:
 
 ```ini
 [Unit]
-    Description=tun2proxy
-    After=network.target
+Description=tun2proxy
+After=network-online.target
+Wants=network-online.target
 
 [Service]
-    Type=forking
-    ExecStart=/etc/init.d/tun2proxy start
-    ExecReload=/etc/init.d/tun2proxy restart
-    ExecStop=/etc/init.d/tun2proxy stop
-    PrivateTmp=true
-    Restart=on-failure
-    RestartSec=35s
-    LimitNOFILE=65536
-    LimitCORE=infinity
+Type=simple
+ExecStart=/usr/local/bin/tun2proxy-bin --setup --proxy socks5://127.0.0.1:1080 --bypass 123.45.67.89 --exit-on-fatal-error
+PrivateTmp=true
+Restart=on-failure
+RestartSec=5s
+LimitNOFILE=65536
 
 [Install]
-    WantedBy=multi-user.target
+WantedBy=multi-user.target
 ```
 
-</details>
+Adjust the binary path, `--proxy`, and `--bypass` arguments in `ExecStart` to match your environment. By default, `tun2proxy-bin` logs at `info` verbosity; you can add `--verbosity warn` for quieter logs or `--verbosity debug` / `trace` when troubleshooting.
 
-<details>
+Reload `systemd`, then enable and start the service:
 
-<summary>File /etc/init.d/tun2proxy</summary>
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now tun2proxy.service
+```
+
+You can check the service status and logs with:
+
+```bash
+sudo systemctl status tun2proxy.service
+journalctl -u tun2proxy.service -e
+```
+
+#### Handling Network Changes with NetworkManager (Optional)
+
+If your Linux system uses **NetworkManager** (common on desktops and laptops), dynamic network events—such as boot race conditions, suspend/resume, switching between Wi-Fi and Ethernet, or DHCP renewals—can overwrite the routes and `/etc/resolv.conf` configured by `tun2proxy --setup`, leaving connectivity or DNS broken until the service is manually restarted.
+
+To automatically stop `tun2proxy` when the network goes down and cleanly restart it when a connection comes up, create a NetworkManager dispatcher script at `/etc/NetworkManager/dispatcher.d/99-tun2proxy`:
 
 ```bash
 #!/bin/bash
+INTERFACE="$1"
+ACTION="$2"
 
-### BEGIN INIT INFO
-# Provides:          tun2proxy
-# Required-Start:    $network $syslog
-# Required-Stop:     $network
-# Default-Start:     2 3 4 5
-# Default-Stop:      0 1 6
-# Description:       Start or stop the tun2proxy service
-### END INIT INFO
-
-NAME=tun2proxy
-SVC_BIN_PATH=/usr/local/bin/tun2proxy-bin
-
-command_start="${SVC_BIN_PATH} -p socks5://127.0.0.1:1080 -s -b 6.1.0.0/16 -v trace --exit-on-fatal-error --daemonize"
-
-PID=0
-RETVAL=0
-
-function check_running(){
-    PID=$(ps -ef | grep -v grep | grep -i "${SVC_BIN_PATH}" | awk '{print $2}' | tail -n 1)
-    if [ -n "${PID}" ]; then
-        return 0
-    else
-        return 1
-    fi
-}
-
-function do_start(){
-    check_running
-    if [ $? -eq 0 ]; then
-        echo "${NAME} (pid ${PID}) is already running..."
-        exit 0
-    else
-        ${command_start}
-        RETVAL=$?
-        if [ ${RETVAL} -eq 0 ]; then
-            echo "Starting ${NAME} success"
-        else
-            echo "Starting ${NAME} failed"
-        fi
-    fi
-}
-
-function do_stop(){
-    check_running
-    if [ $? -eq 0 ]; then
-        kill ${PID}
-        RETVAL=$?
-        if [ ${RETVAL} -eq 0 ]; then
-            echo "Stopping ${NAME} success"
-        else
-            echo "Stopping ${NAME} failed"
-        fi
-    else
-        echo "${NAME} is stopped"
-        RETVAL=1
-    fi
-}
-
-function do_status(){
-    check_running
-    if [ $? -eq 0 ]; then
-        echo "${NAME} (pid ${PID}) is running..."
-    else
-        echo "${NAME} is stopped"
-        RETVAL=1
-    fi
-}
-
-function do_restart(){
-    do_stop
-    sleep 0.5
-    do_start
-}
-
-case "${1}" in
-    start|stop|restart|status)
-        do_${1}
-        ;;
-    *)
-        echo "Usage: ${0} { start | stop | restart | status }"
-        RETVAL=1
-        ;;
+# Ignore loopback and virtual interfaces to avoid restart loops
+case "$INTERFACE" in
+  lo|tun*|waydroid*|veth*|docker*|br-*|virbr*)
+    exit 0
+    ;;
 esac
 
-exit ${RETVAL}
+# Do nothing if the service is disabled
+systemctl is-enabled --quiet tun2proxy.service || exit 0
+
+case "$ACTION" in
+  up|dhcp4-change)
+    logger -t tun2proxy-dispatcher "Event $ACTION on$INTERFACE: restarting tun2proxy.service"
+    systemctl --no-block restart tun2proxy.service
+    ;;
+  down)
+    logger -t tun2proxy-dispatcher "Event $ACTION on$INTERFACE: stopping tun2proxy.service"
+    systemctl --no-block stop tun2proxy.service
+    ;;
+esac
 ```
 
-</details>
-
-Some commands
+Set the ownership and permissions required by NetworkManager and ensure `NetworkManager-dispatcher` is enabled:
 
 ```bash
-sudo chmod +x /usr/lib/systemd/system/tun2proxy.service
-sudo chmod +x /etc/init.d/tun2proxy
-
-sudo systemctl daemon-reload
-
-sudo systemctl enable tun2proxy
-sudo systemctl start tun2proxy
+sudo chown root:root /etc/NetworkManager/dispatcher.d/99-tun2proxy
+sudo chmod 755 /etc/NetworkManager/dispatcher.d/99-tun2proxy
+sudo systemctl enable --now NetworkManager-dispatcher.service
 ```
 
 ## Windows
