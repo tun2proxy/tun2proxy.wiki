@@ -65,140 +65,83 @@
 - 如果你希望使用 HTTP(S) 代理, 或者你的 SOCKS5 代理服务端不支持 UDP 转发, 但是你还无论如何就是想 `tun2proxy` 能转发 UDP 数据包,
   你可以启用 `tun2proxy` 的 `UDPGW` 功能. 具体细节请参看 [这里](UDP-gateway-feature).
 
-### 以服務的方式運行
+### 作为服务运行
 
-<details>
-
-<summary>文件 /usr/lib/systemd/system/tun2proxy.service</summary>
+若要将 `tun2proxy-bin` 作为 `systemd` 服务运行，请创建单元文件 `/etc/systemd/system/tun2proxy.service`：
 
 ```ini
 [Unit]
-    Description=tun2proxy
-    After=network.target
+Description=tun2proxy
+After=network-online.target
+Wants=network-online.target
 
 [Service]
-    Type=forking
-    ExecStart=/etc/init.d/tun2proxy start
-    ExecReload=/etc/init.d/tun2proxy restart
-    ExecStop=/etc/init.d/tun2proxy stop
-    PrivateTmp=true
-    Restart=on-failure
-    RestartSec=35s
-    LimitNOFILE=65536
-    LimitCORE=infinity
+Type=simple
+ExecStart=/usr/local/bin/tun2proxy-bin --setup --proxy socks5://127.0.0.1:1080 --bypass 123.45.67.89 --exit-on-fatal-error
+PrivateTmp=true
+Restart=on-failure
+RestartSec=5s
+LimitNOFILE=65536
 
 [Install]
-    WantedBy=multi-user.target
+WantedBy=multi-user.target
 ```
 
-</details>
+请根据你的实际环境调整 `ExecStart` 中的可执行文件路径、`--proxy` 和 `--bypass` 参数。默认情况下，`tun2proxy-bin` 的日志级别为 `info`；如需减少日志输出可添加 `--verbosity warn`，排查问题时可添加 `--verbosity debug` 或 `trace`。
 
-<details>
+重新加载 `systemd` 配置，并启用和启动服务：
 
-<summary>文件 /etc/init.d/tun2proxy</summary>
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now tun2proxy.service
+```
+
+可以使用以下命令查看服务状态和日志：
+
+```bash
+sudo systemctl status tun2proxy.service
+journalctl -u tun2proxy.service -e
+```
+
+#### 使用 NetworkManager 处理网络变更（可选）
+
+如果你的 Linux 系统使用 **NetworkManager**（常见于桌面和笔记本电脑），动态网络事件（例如开机启动竞争、休眠/唤醒、Wi-Fi 与有线网络切换或 DHCP 租约更新）可能会覆盖 `tun2proxy --setup` 配置的路由表和 `/etc/resolv.conf`，导致网络连接或 DNS 异常，直到手动重启服务为止。
+
+为了在网络断开时自动停止 `tun2proxy`，并在网络连接恢复时自动重启，可以创建 NetworkManager 调度脚本 `/etc/NetworkManager/dispatcher.d/99-tun2proxy`：
 
 ```bash
 #!/bin/bash
+INTERFACE="$1"
+ACTION="$2"
 
-### BEGIN INIT INFO
-# Provides:          tun2proxy
-# Required-Start:    $network $syslog
-# Required-Stop:     $network
-# Default-Start:     2 3 4 5
-# Default-Stop:      0 1 6
-# Description:       Start or stop the tun2proxy service
-### END INIT INFO
-
-NAME=tun2proxy
-SVC_BIN_PATH=/usr/local/bin/tun2proxy-bin
-
-command_start="${SVC_BIN_PATH} -p socks5://127.0.0.1:1080 -s -b 6.1.0.0/16 -v trace --exit-on-fatal-error --daemonize"
-
-PID=0
-RETVAL=0
-
-function check_running(){
-    PID=$(ps -ef | grep -v grep | grep -i "${SVC_BIN_PATH}" | awk '{print $2}' | tail -n 1)
-    if [ -n "${PID}" ]; then
-        return 0
-    else
-        return 1
-    fi
-}
-
-function do_start(){
-    check_running
-    if [ $? -eq 0 ]; then
-        echo "${NAME} (pid ${PID}) is already running..."
-        exit 0
-    else
-        ${command_start}
-        RETVAL=$?
-        if [ ${RETVAL} -eq 0 ]; then
-            echo "Starting ${NAME} success"
-        else
-            echo "Starting ${NAME} failed"
-        fi
-    fi
-}
-
-function do_stop(){
-    check_running
-    if [ $? -eq 0 ]; then
-        kill ${PID}
-        RETVAL=$?
-        if [ ${RETVAL} -eq 0 ]; then
-            echo "Stopping ${NAME} success"
-        else
-            echo "Stopping ${NAME} failed"
-        fi
-    else
-        echo "${NAME} is stopped"
-        RETVAL=1
-    fi
-}
-
-function do_status(){
-    check_running
-    if [ $? -eq 0 ]; then
-        echo "${NAME} (pid ${PID}) is running..."
-    else
-        echo "${NAME} is stopped"
-        RETVAL=1
-    fi
-}
-
-function do_restart(){
-    do_stop
-    sleep 0.5
-    do_start
-}
-
-case "${1}" in
-    start|stop|restart|status)
-        do_${1}
-        ;;
-    *)
-        echo "Usage: ${0} { start | stop | restart | status }"
-        RETVAL=1
-        ;;
+# Ignore loopback and virtual interfaces to avoid restart loops
+case "$INTERFACE" in
+  lo|tun*|waydroid*|veth*|docker*|br-*|virbr*)
+    exit 0
+    ;;
 esac
 
-exit ${RETVAL}
+# Do nothing if the service is disabled
+systemctl is-enabled --quiet tun2proxy.service || exit 0
+
+case "$ACTION" in
+  up|dhcp4-change)
+    logger -t tun2proxy-dispatcher "Event $ACTION on$INTERFACE: restarting tun2proxy.service"
+    systemctl --no-block restart tun2proxy.service
+    ;;
+  down)
+    logger -t tun2proxy-dispatcher "Event $ACTION on$INTERFACE: stopping tun2proxy.service"
+    systemctl --no-block stop tun2proxy.service
+    ;;
+esac
 ```
 
-</details>
-
-一些命令
+设置 NetworkManager 要求的所有者和权限，并确保已启用 `NetworkManager-dispatcher` 服务：
 
 ```bash
-sudo chmod +x /usr/lib/systemd/system/tun2proxy.service
-sudo chmod +x /etc/init.d/tun2proxy
-
-sudo systemctl daemon-reload
-
-sudo systemctl enable tun2proxy
-sudo systemctl start tun2proxy
+sudo chown root:root /etc/NetworkManager/dispatcher.d/99-tun2proxy
+sudo chmod 755 /etc/NetworkManager/dispatcher.d/99-tun2proxy
+sudo systemctl enable --now NetworkManager-dispatcher.service
 ```
 
 ## Windows 平臺
