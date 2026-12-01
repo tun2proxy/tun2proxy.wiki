@@ -69,6 +69,10 @@
 
 若要将 `tun2proxy-bin` 作为 `systemd` 服务运行，请创建单元文件 `/etc/systemd/system/tun2proxy.service`：
 
+<details>
+
+<summary>文件 /etc/systemd/system/tun2proxy.service</summary>
+
 ```ini
 [Unit]
 Description=tun2proxy
@@ -87,6 +91,7 @@ LimitCORE=infinity
 [Install]
 WantedBy=multi-user.target
 ```
+</details>
 
 请根据你的实际环境调整 `ExecStart` 中的可执行文件路径、`--proxy` 和 `--bypass` 参数。默认情况下，`tun2proxy-bin` 的日志级别为 `info`；如需减少日志输出可添加 `--verbosity warn`，排查问题时可添加 `--verbosity debug` 或 `trace`。
 
