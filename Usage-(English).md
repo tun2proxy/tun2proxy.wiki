@@ -74,7 +74,7 @@ To run `tun2proxy-bin` as a `systemd` service, create the unit file `/etc/system
 
 <details>
 
-<summary>文件 /etc/systemd/system/tun2proxy.service</summary>
+<summary>file /etc/systemd/system/tun2proxy.service</summary>
 
 ```ini
 [Unit]
