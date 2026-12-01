@@ -83,8 +83,9 @@ Type=simple
 ExecStart=/usr/local/bin/tun2proxy-bin --setup --proxy socks5://127.0.0.1:1080 --bypass 123.45.67.89 --exit-on-fatal-error
 PrivateTmp=true
 Restart=on-failure
-RestartSec=5s
+RestartSec=35s
 LimitNOFILE=65536
+LimitCORE=infinity
 
 [Install]
 WantedBy=multi-user.target
@@ -97,6 +98,7 @@ Reload `systemd`, then enable and start the service:
 ```bash
 sudo systemctl daemon-reload
 sudo systemctl enable --now tun2proxy.service
+sudo systemctl start tun2proxy
 ```
 
 You can check the service status and logs with:
