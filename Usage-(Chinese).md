@@ -116,6 +116,10 @@ journalctl -u tun2proxy.service -e
 
 为了在网络断开时自动停止 `tun2proxy`，并在网络连接恢复时自动重启，可以创建 NetworkManager 调度脚本 `/etc/NetworkManager/dispatcher.d/99-tun2proxy`：
 
+<details>
+
+<summary>文件 /etc/NetworkManager/dispatcher.d/99-tun2proxy</summary>
+
 ```bash
 #!/bin/bash
 INTERFACE="$1"
@@ -142,6 +146,8 @@ case "$ACTION" in
     ;;
 esac
 ```
+
+</details>
 
 设置 NetworkManager 要求的所有者和权限，并确保已启用 `NetworkManager-dispatcher` 服务：
 
