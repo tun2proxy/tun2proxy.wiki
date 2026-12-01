@@ -72,6 +72,10 @@
 
 To run `tun2proxy-bin` as a `systemd` service, create the unit file `/etc/systemd/system/tun2proxy.service`:
 
+<details>
+
+<summary>文件 /etc/systemd/system/tun2proxy.service</summary>
+
 ```ini
 [Unit]
 Description=tun2proxy
@@ -90,6 +94,8 @@ LimitCORE=infinity
 [Install]
 WantedBy=multi-user.target
 ```
+
+</details>
 
 Adjust the binary path, `--proxy`, and `--bypass` arguments in `ExecStart` to match your environment. By default, `tun2proxy-bin` logs at `info` verbosity; you can add `--verbosity warn` for quieter logs or `--verbosity debug` / `trace` when troubleshooting.
 
@@ -113,6 +119,10 @@ journalctl -u tun2proxy.service -e
 If your Linux system uses **NetworkManager** (common on desktops and laptops), dynamic network events—such as boot race conditions, suspend/resume, switching between Wi-Fi and Ethernet, or DHCP renewals—can overwrite the routes and `/etc/resolv.conf` configured by `tun2proxy --setup`, leaving connectivity or DNS broken until the service is manually restarted.
 
 To automatically stop `tun2proxy` when the network goes down and cleanly restart it when a connection comes up, create a NetworkManager dispatcher script at `/etc/NetworkManager/dispatcher.d/99-tun2proxy`:
+
+<details>
+
+<summary>file /etc/NetworkManager/dispatcher.d/99-tun2proxy</summary>
 
 ```bash
 #!/bin/bash
@@ -140,6 +150,9 @@ case "$ACTION" in
     ;;
 esac
 ```
+
+</details>
+
 
 Set the ownership and permissions required by NetworkManager and ensure `NetworkManager-dispatcher` is enabled:
 
