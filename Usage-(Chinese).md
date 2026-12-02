@@ -86,7 +86,6 @@ PrivateTmp=true
 Restart=on-failure
 RestartSec=35s
 LimitNOFILE=65536
-LimitCORE=infinity
 
 [Install]
 WantedBy=multi-user.target
