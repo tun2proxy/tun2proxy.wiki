@@ -82,7 +82,6 @@ Wants=network-online.target
 [Service]
 Type=simple
 ExecStart=/usr/local/bin/tun2proxy-bin --setup --proxy socks5://127.0.0.1:1080 --bypass 123.45.67.89 --exit-on-fatal-error
-PrivateTmp=true
 Restart=on-failure
 RestartSec=35s
 LimitNOFILE=65536
