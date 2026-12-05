@@ -130,7 +130,7 @@ ACTION="$2"
 
 # Ignore loopback and virtual interfaces to avoid restart loops
 case "$INTERFACE" in
-  lo|tun*|waydroid*|veth*|docker*|br-*|virbr*)
+  lo|tun*|veth*|docker*|br-*|virbr*|vnet*|tap*|podman*|cni*|vboxnet*|vmnet*|tailscale*|wg*|lxdbr*|incusbr*|waydroid*)
     exit 0
     ;;
 esac
@@ -140,11 +140,11 @@ systemctl is-enabled --quiet tun2proxy.service || exit 0
 
 case "$ACTION" in
   up|dhcp4-change)
-    logger -t tun2proxy-dispatcher "Event $ACTION on$INTERFACE: restarting tun2proxy.service"
+    logger -t tun2proxy-dispatcher "Event $ACTION on $INTERFACE: restarting tun2proxy.service"
     systemctl --no-block restart tun2proxy.service
     ;;
   down)
-    logger -t tun2proxy-dispatcher "Event $ACTION on$INTERFACE: stopping tun2proxy.service"
+    logger -t tun2proxy-dispatcher "Event $ACTION on $INTERFACE: stopping tun2proxy.service"
     systemctl --no-block stop tun2proxy.service
     ;;
 esac
